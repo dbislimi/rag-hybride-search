@@ -13,3 +13,5 @@ tmp/
 guide/
 indexes/
 fiqa/
+# Données et corpus reconstructibles
+data/

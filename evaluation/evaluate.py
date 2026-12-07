@@ -9,23 +9,24 @@ import pandas as pd
 from pydantic import TypeAdapter
 from tqdm import tqdm
 
-from utils.eval_model import (
+from evaluation import DATASET_DIR
+from evaluation.eval_model import (
     ConfigEvals,
     EvalHistory,
     Evaluation,
     MethodEvals,
 )
-from utils.fusion import hybrid_candidates
-from utils.reranker import RERANKER_MODEL, rerank
-from utils.retrievers import (
-    DATA_DIR,
+from ingestion.parse_html import CHUNK_OVERLAP, MAX_CHUNK_SIZE
+from retrieval.fusion import hybrid_candidates
+from retrieval.reranker import RERANKER_MODEL, rerank
+from retrieval.retrievers import (
     EMBEDDING_MODEL,
     BM25Retriever,
     DenseRetriever,
     load_corpus,
 )
 
-HISTORY_PATH = Path(__file__).resolve().parent / "output" / "evaluation_history.json"
+HISTORY_PATH = Path(__file__).resolve().parent / "results" / "evaluation_history.json"
 HISTORY_ADAPTER = TypeAdapter(EvalHistory)
 
 HYBRID_VARIANTS = {
@@ -41,11 +42,14 @@ HYBRID_VARIANTS = {
 
 @dataclass(frozen=True)
 class EvalConfig:
-    sample_size: int = 50
+    sample_size: int = 200
     seed: int = 42
     candidate_k: int = 50
     k: int = 10
 
+
+def to_sections(chunk_ids: list[str]) -> list[str]:
+    return list(dict.fromkeys(i.rsplit("::", 1)[0] for i in chunk_ids))
 
 def ndcg_at_k(predicted_ids: list[str], relevant: dict[str, int], k: int = 10) -> float:
     dcg = sum(
@@ -68,7 +72,7 @@ def load_sample(data_dir: Path, size: int, seed: int):
         qrels[str(qid)][str(cid)] = int(score)
 
     eligible = queries[queries["_id"].astype(str).isin(qrels)].copy()
-    sample = eligible.sample(n=size, random_state=seed)
+    sample = eligible.sample(n=min(size, len(eligible)), random_state=seed)
     print(f"Evaluating on {len(sample)} queries (sampled from {len(eligible)})")
     return sample, qrels
 
@@ -90,7 +94,7 @@ def evaluate(sample, qrels, bm25, dense, corpus_by_id, config: EvalConfig):
             "BM25": bm25_ids,
             "Dense": dense_ids,
             "dense + rerank": [
-                doc_id for doc_id, _ in rerank(query, dense_ids, corpus_by_id, k=config.k)
+                doc_id for doc_id, _ in rerank(query, dense_ids, corpus_by_id, k=config.candidate_k)
             ],
         }
 
@@ -104,11 +108,11 @@ def evaluate(sample, qrels, bm25, dense, corpus_by_id, config: EvalConfig):
 
             predictions[name] = hybrid_ids
             predictions[f"{name} + rerank"] = [
-                doc_id for doc_id, _ in rerank(query, hybrid_ids, corpus_by_id, k=config.k)
+                doc_id for doc_id, _ in rerank(query, hybrid_ids, corpus_by_id, k=config.candidate_k)
             ]
 
         for method, ids in predictions.items():
-            results[method].append(ndcg_at_k(ids, relevant, k=config.k))
+            results[method].append(ndcg_at_k(to_sections(ids), relevant, k=config.k))
 
     return results
 
@@ -150,7 +154,7 @@ def save_history(path: Path, history: EvalHistory):
 def main():
     config = EvalConfig()
     history = load_history(HISTORY_PATH)
-    sample, qrels = load_sample(DATA_DIR, config.sample_size, config.seed)
+    sample, qrels = load_sample(DATASET_DIR, config.sample_size, config.seed)
 
     results = evaluate(
         sample,
@@ -163,11 +167,13 @@ def main():
 
     history_config = {
         **asdict(config),
-        "dataset": "FiQA",
+        "dataset": "python-3.12",
         "sample_size": len(sample),
         "query_ids": sample["_id"].astype(str).tolist(),
         "embedding_model": EMBEDDING_MODEL,
         "reranker_model": RERANKER_MODEL,
+        "max_chunk_size": MAX_CHUNK_SIZE,
+        "chunk_overlap": CHUNK_OVERLAP,
     }
     parameters = {
         name: params
@@ -178,7 +184,7 @@ def main():
     record_results(history, history_config, parameters, results, config.k)
     save_history(HISTORY_PATH, history)
 
-    print(f"\nNDCG@{config.k} x100 on FiQA ({len(sample)} sampled test queries)")
+    print(f"\nNDCG@{config.k} x100 on python-3.12 ({len(sample)} sampled test queries)")
     print("-" * 42)
     for method, scores in results.items():
         print(f"  {method:<22} {np.mean(scores) * 100:.2f}")

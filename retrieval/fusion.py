@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from utils.retrievers import BM25Retriever, DenseRetriever
+from retrieval.retrievers import BM25Retriever, DenseRetriever
 
 
 def hybrid_candidates(

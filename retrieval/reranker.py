@@ -1,8 +1,8 @@
 import pandas as pd
 from sentence_transformers import CrossEncoder
 
-from utils.fusion import hybrid_candidates
-from utils.retrievers import BM25Retriever, DenseRetriever
+from retrieval.fusion import hybrid_candidates
+from retrieval.retrievers import BM25Retriever, DenseRetriever
 
 RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 

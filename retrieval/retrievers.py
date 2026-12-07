@@ -9,9 +9,9 @@ from tqdm import tqdm
 client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
 
 ROOT = Path(__file__).parent.parent
-DATA_DIR = ROOT / "data" / "fiqa"
-BM25_DIR = ROOT / "indexes" / "bm25"
-DENSE_DIR = ROOT / "indexes" / "dense"
+DATA_DIR = ROOT / "data" / "python-3.12-docs"
+BM25_DIR = ROOT / "indexes" / DATA_DIR.name / "bm25"
+DENSE_DIR = ROOT / "indexes" / DATA_DIR.name / "dense"
 EMBEDDING_MODEL = "znbang/bge:small-en-v1.5-f16"
 
 
