@@ -24,9 +24,28 @@ The first step explores BM25, dense retrieval, weighted Reciprocal Rank Fusion (
 2. Build a BM25 index and dense document embeddings, cached locally for subsequent runs.
 3. Retrieve candidates with BM25 and cosine similarity, then combine their rankings using weighted RRF.
 4. Optionally rerank the candidates with a cross-encoder.
-5. Compare methods using mean NDCG@10 on a reproducible sample of LLM-generated queries.
+5. Compare methods using mean NDCG@10 on a reproducible set of LLM-generated queries. Retrieved chunks are grouped by section before scoring.
 
 The evaluation compares BM25, dense retrieval, dense retrieval with reranking, and several weighted hybrid variants, each with and without reranking. Answer generation and citation verification are still to come.
+
+## Retrieval results
+
+Mean NDCG@10 × 100 over 190 queries on the Python 3.12 documentation (6,633 chunks), with 50 candidates per query:
+
+| Method | Without reranking | With reranking |
+| --- | ---: | ---: |
+| BM25 | 51.18 | not measured |
+| Dense | 72.30 | **77.86** |
+| Hybrid, BM25:dense 2:1 | 64.64 | 71.53 |
+| Hybrid, BM25:dense 1:1 | 68.05 | 77.64 |
+| Hybrid, BM25:dense 1:2 | 70.50 | 77.86 |
+| Hybrid, BM25:dense 5:95 | 73.62 | 77.86 |
+
+- Reranking gives the largest gain over dense retrieval alone (+5.6 points).
+- Hybrid search has not shown a clear benefit so far: the best variant without reranking is only 1.3 points above dense retrieval.
+- When the dense weight is at least twice the BM25 weight, the 50 fused candidates are the same set as the 50 dense candidates (with `rrf_k = 60`), so reranked scores are identical to dense + reranking.
+
+Each query was generated from a single section, which is its only relevant result. These scores are useful to compare methods during development, not as an absolute measure of quality. The full history is in `evaluation/results/evaluation_history.json`.
 
 ## Current stack
 
