@@ -4,6 +4,7 @@ import pandas as pd
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
 from tqdm import tqdm
+
 from evaluation import DATASET_DIR
 from evaluation.build_queries_sample import SAMPLE_PATH
 
@@ -65,24 +66,27 @@ def get_completion(doc: str):
         return None
     return response.output_parsed
 
+
 def get_sample():
     if not SAMPLE_PATH.exists():
         return None
     return pd.read_parquet(SAMPLE_PATH)
 
+
 def save_queries_parquet(queries: list[Query]):
-    data = [
-        {"_id": q.query_id, "text": q.query_text} for q in queries
-    ]
+    data = [{"_id": q.query_id, "text": q.query_text} for q in queries]
     df = pd.DataFrame(data)
     df.to_parquet(DATASET_DIR / "queries.parquet", index=False)
 
+
 def save_qrels_parquet(queries: list[Query]):
     data = [
-        {"query-id": q.query_id, "corpus-id": q.source_doc_id, "score": 1} for q in queries
+        {"query-id": q.query_id, "corpus-id": q.source_doc_id, "score": 1}
+        for q in queries
     ]
     df = pd.DataFrame(data)
     df.to_parquet(DATASET_DIR / "qrels.parquet", index=False)
+
 
 def main():
     if (sample := get_sample()) is None:

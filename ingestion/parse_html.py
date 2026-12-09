@@ -33,6 +33,24 @@ splitter = HTMLSemanticPreservingSplitter(
 )
 
 
+def section_anchors(main_content: element.Tag) -> dict[tuple[str, ...], str]:
+    anchors, path = {}, [None] * len(LEVELS)
+    for h in main_content.find_all(["h1", "h2", "h3"]):
+        depth = int(h.name[1]) - 1
+        path[depth:] = [h.get_text().strip()] + [None] * (len(LEVELS) - depth - 1)
+        section = h.find_parent("section")
+        if section and section.get("id"):
+            anchors.setdefault(tuple(t for t in path if t), section["id"])
+    return anchors
+
+
+def find_anchor(anchors: dict, titles: tuple[str, ...]) -> str | None:
+    if not titles or titles in anchors:
+        return anchors.get(titles)
+    same = [a for path, a in anchors.items() if path[-1] == titles[-1]]
+    return same[0] if len(same) == 1 else None
+
+
 def propagate_headers(docs: list[Document], chapter: str | None):
     """Complete doc.metadata with missing h1, h2, h3"""
     state: dict[str, str | None] = {level: None for level in LEVELS}
@@ -63,11 +81,13 @@ def inject_breadcrumb(docs: list[Document]):
         doc.page_content = f"{breadcrumb}\n{doc.page_content}"
 
 
-def enrich_metadata_with_link(file: Path, docs: list[Document]):
+def enrich_metadata_with_link(file: Path, docs: list[Document], anchors: dict):
     relative_html = file.relative_to(DOC_DIR).as_posix()
     doc_url = f"https://docs.python.org/3.12/{relative_html}"
     for doc in docs:
-        doc.metadata["source"] = doc_url
+        titles = tuple(doc.metadata[l].strip() for l in LEVELS if l in doc.metadata)
+        anchor = find_anchor(anchors, titles)
+        doc.metadata["source"] = f"{doc_url}#{anchor}" if anchor else doc_url
 
 
 def parse_html(
@@ -88,12 +108,13 @@ def parse_html(
     for tag in main_content.find_all(["a", "code", "span", "em", "strong", "cite"]):
         tag.unwrap()
 
+    anchors = section_anchors(main_content)
     docs = splitter.split_text(str(main_content))
 
     chapter_tag = main_content.find("h1")
     chapter = chapter_tag.get_text() if chapter_tag else None
     propagate_headers(docs, chapter)
-    enrich_metadata_with_link(file_path, docs)
+    enrich_metadata_with_link(file_path, docs, anchors)
     inject_breadcrumb(docs)
 
     return docs

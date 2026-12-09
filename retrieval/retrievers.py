@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 import bm25s
@@ -5,6 +6,8 @@ import numpy as np
 import pandas as pd
 from openai import OpenAI
 from tqdm import tqdm
+
+logger = logging.getLogger(__name__)
 
 client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
 
@@ -26,16 +29,16 @@ class BM25Retriever:
         else:
             self._retriever, self._doc_ids = self._build()
 
-        print("Info: BM25Retriever ready.")
+        logger.info("BM25 retriever ready.")
 
     def _load(self):
-        print("Info: Loading BM25 index from disk...")
+        logger.info("Loading BM25 index from %s", BM25_DIR)
         doc_ids = (BM25_DIR / "doc_ids.txt").read_text().splitlines()
         retriever = bm25s.BM25.load(str(BM25_DIR))
         return retriever, doc_ids
 
     def _build(self):
-        print("Info: BM25 index not found, building from corpus...")
+        logger.warning("BM25 index not found, building from corpus...")
         corpus = load_corpus()
 
         doc_ids = corpus["_id"].astype(str).to_list()
@@ -48,7 +51,7 @@ class BM25Retriever:
         BM25_DIR.mkdir(parents=True, exist_ok=True)
         retriever.save(str(BM25_DIR))
         (BM25_DIR / "doc_ids.txt").write_text("\n".join(doc_ids))
-        print("Info: BM25 index built and saved.")
+        logger.info("BM25 index built and saved to %s", BM25_DIR)
         return retriever, doc_ids
 
     def search(self, query: str, k: int = 10) -> list[tuple[str, float]]:
@@ -70,10 +73,10 @@ class DenseRetriever:
 
         self._norm_embeddings = raw / np.linalg.norm(raw, axis=1, keepdims=True)
 
-        print("Info: DenseRetriever ready.")
+        logger.info("Dense retriever ready.")
 
     def _load(self):
-        print("Info: Loading retriever...")
+        logger.info("Loading dense embeddings from %s", DENSE_DIR)
         doc_ids = (DENSE_DIR / "doc_ids.txt").read_text().splitlines()
         return np.load(DENSE_DIR / "embeddings.npy"), doc_ids
 
@@ -88,7 +91,7 @@ class DenseRetriever:
         return np.vstack(chunks)
 
     def _build(self):
-        print("Info: Dense index not found, building from corpus...")
+        logger.warning("Dense index not found, building from corpus...")
         corpus = load_corpus()
         doc_texts = [t.strip() or "[empty document]" for t in corpus["text"].tolist()]
         doc_ids = corpus["_id"].astype(str).to_list()
@@ -97,7 +100,7 @@ class DenseRetriever:
         DENSE_DIR.mkdir(parents=True, exist_ok=True)
         np.save(DENSE_DIR / "embeddings.npy", doc_embeddings)
         (DENSE_DIR / "doc_ids.txt").write_text("\n".join(doc_ids))
-        print("Info: Dense index built and saved.")
+        logger.info("Dense index built and saved to %s", DENSE_DIR)
         return doc_embeddings, doc_ids
 
     def search(self, query: str, k: int = 10) -> list[tuple[str, float]]:
