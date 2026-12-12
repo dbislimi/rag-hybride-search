@@ -2,9 +2,9 @@ import pandas as pd
 from openai import OpenAI
 from pydantic import ValidationError
 
+from generation.formatting import format_answer
 from generation.models import Answer, Claim
-from generation.verify import is_verified
-from retrieval.reranker import search_reranked
+from retrieval.reranker import get_reranker, search_reranked
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
 
 CLIENT = OpenAI(api_key="ollama", base_url="http://localhost:11434/v1")
@@ -27,14 +27,14 @@ Rules:
 """
 
 
-def retrieve_passages(query: str, bm25, dense, corpus_by_id, k: int = 5) -> pd.DataFrame:
-    results = search_reranked(
-        query, bm25, dense, corpus_by_id, k=k
-    )
-    return corpus_by_id.loc[[doc_id for doc_id, _ in results],["text", "source"]]
+def retrieve_passages(
+    query: str, bm25, dense, corpus_by_id, k: int = 5
+) -> pd.DataFrame:
+    results = search_reranked(query, bm25, dense, corpus_by_id, k=k)
+    return corpus_by_id.loc[[doc_id for doc_id, _ in results], ["text", "source"]]
 
 
-def build_user_prompt(query: str, passages: list[str]):
+def build_user_prompt(query: str, passages: list[str]) -> str:
     blocks = "\n\n".join(
         f"<passage id={i}>\n{text}\n</passage>"
         for i, text in enumerate(passages, start=1)
@@ -61,19 +61,12 @@ def generate_answer(user_prompt: str):
 
 
 def print_answer(claims: list[Claim], texts: list[str], urls: list[str]):
-    sentences: list[str] = []
-    sources: list[tuple[str, str]] = []
-    for claim in claims:
-        if not is_verified(claim, texts):
-            sentences.append(f"{claim.text} [Not verified]")
-            continue
-        sources.append((claim.quote.strip().strip('"'), urls[claim.passage - 1]))
-        sentences.append(f"{claim.text} [{len(sources)}]")
+    formatted_answer = format_answer(claims, texts, urls)
 
-    print(" ".join(sentences))
+    print(formatted_answer.text)
     print()
-    for n, (quote, url) in enumerate(sources, start=1):
-        print(f'[{n}] "{quote}"\n    {url}')
+    for i, source in enumerate(formatted_answer.sources, start=1):
+        print(f"[{i}] '{source.quote}'\n\t{source.url}")
     print()
 
 
@@ -96,6 +89,7 @@ def read_query() -> str | None:
 def main():
     corpus_by_id = load_corpus().set_index("_id")
     bm25, dense = BM25Retriever(), DenseRetriever()
+    get_reranker()  # charge le modèle au démarrage, pas à la 1re question
 
     while True:
         query = read_query()

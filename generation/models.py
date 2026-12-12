@@ -10,3 +10,12 @@ class Claim(BaseModel):
 class Answer(BaseModel):
     answerable: bool
     claims: list[Claim] = Field(default_factory=list)
+
+
+class Source(BaseModel):
+    quote: str
+    url: str
+
+class FormattedAnswer(BaseModel):
+    text: str
+    sources: list[Source]
