@@ -16,6 +16,7 @@ class Source(BaseModel):
     quote: str
     url: str
 
+
 class FormattedAnswer(BaseModel):
     text: str
     sources: list[Source]
