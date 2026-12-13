@@ -8,7 +8,7 @@ from openai import APIConnectionError
 from pandas import DataFrame
 
 from api.main import Resources, app, get_resources
-from generation.models import Answer, Claim, FormattedAnswer
+from generation.models import Answer, Claim
 
 PASSAGE = "Lists are mutable sequences. They can be changed after creation."
 URL = "https://docs.python.org/3.12/library/stdtypes.html#lists"
