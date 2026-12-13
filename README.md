@@ -52,7 +52,7 @@ Example response, shortened to the first two claims:
 }
 ```
 
-When the passages do not answer the question, `answerable` is `false` and both `text` and `sources` are empty. The API returns 422 for an invalid question, 502 when the model output cannot be parsed and 503 when the generation step cannot reach the LLM server.
+When the passages do not answer the question, `answerable` is `false` and both `text` and `sources` are empty. The API returns 422 for an invalid question, 502 when the model output cannot be parsed and 503 when the LLM server is unreachable.
 
 ## Getting started
 

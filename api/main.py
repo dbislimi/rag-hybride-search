@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from langchain_core.exceptions import OutputParserException
 from langchain_core.runnables import Runnable
 from openai import APIConnectionError
@@ -46,6 +47,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
+@app.exception_handler(APIConnectionError)
+def llm_server_unavailable(request: Request, exc: APIConnectionError):
+    return JSONResponse(
+        status_code=503, content={"detail": "LLM server is unavailable."}
+    )
+
+
 @app.get("/health")
 def get_health():
     return {"status": "ok"}
@@ -53,15 +61,15 @@ def get_health():
 
 @app.post("/ask", response_model=AskResponse)
 def ask(payload: AskRequest, resources: Annotated[Resources, Depends(get_resources)]):
-    passages = retrieve_passages(payload.question, resources.bm25, resources.dense, resources.corpus_by_id)
+    passages = retrieve_passages(
+        payload.question, resources.bm25, resources.dense, resources.corpus_by_id
+    )
     texts = passages["text"].to_list()
 
     try:
         answer: Answer = resources.chain.invoke(
             {"question": payload.question, "passages": texts, "feedback": ""}
         )
-    except APIConnectionError as e:
-        raise HTTPException(status_code=503, detail="LLM server is unavailable.") from e
     except (ValidationError, OutputParserException) as e:
         raise HTTPException(
             status_code=502, detail="LLM returned an invalid answer."

@@ -115,3 +115,15 @@ def test_ask_llm_errors(monkeypatch, error, status_code):
     response = ask_with(monkeypatch, failing_chain(error))
 
     assert response.status_code == status_code
+
+
+def test_ask_retrieval_unavailable(monkeypatch):
+    def unreachable_server(*args, **kwargs):
+        raise APIConnectionError(request=MagicMock())
+
+    monkeypatch.setattr("api.main.retrieve_passages", unreachable_server)
+
+    response = client.post("/ask", json={"question": "Can a list change?"})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "LLM server is unavailable."}
