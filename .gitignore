@@ -15,3 +15,5 @@ indexes/
 fiqa/
 # Données et corpus reconstructibles
 data/
+
+docs/

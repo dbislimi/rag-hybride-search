@@ -1,7 +1,7 @@
 import pytest
 
 from generation.models import Claim
-from generation.verify import is_verified
+from generation.verify import is_verified, verified_flags
 
 PASSAGES = [
     "Serialize obj to a JSON\nformatted str.",
@@ -47,3 +47,16 @@ def test_invalid_quote_is_rejected(quote, passage):
 )
 def test_quote_punctuation_variants_are_verified(quote):
     assert is_verified(claim(quote), ["Read the thread’s ‘alive’ flag."])
+
+@pytest.mark.parametrize(
+    "claims, expected",
+    [
+        ([claim("Serialize obj"), claim("absent")], [True, False]),
+        ([claim("absent"), claim("Serialize obj")], [False, True]),
+        ([claim("Serialize obj", 0), claim("Serialize obj", 99), claim("")], [False, False, False]),
+        ([], []),
+
+    ]
+)
+def test_verified_flags_keeps_order(claims, expected):
+    assert verified_flags(claims, PASSAGES) == expected

@@ -9,7 +9,9 @@ dependencies = [
     "bm25s>=0.3.16",
     "datasets>=5.2.0",
     "docutils>=0.23",
+    "fastapi>=0.168.0",
     "langchain>=1.5.2",
+    "langchain-openai>=1.8.9",
     "langchain-text-splitters>=1.2.0",
     "markdownify>=1.2.4",
     "markitdown>=0.1.9",
@@ -18,10 +20,15 @@ dependencies = [
     "pydantic>=2.14.3",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28.1",
     "ipykernel>=7.4.0",
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

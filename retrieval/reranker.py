@@ -1,12 +1,24 @@
+from functools import lru_cache
+from typing import TYPE_CHECKING
+
 import pandas as pd
-from sentence_transformers import CrossEncoder
 
 from retrieval.fusion import hybrid_candidates
 from retrieval.retrievers import BM25Retriever, DenseRetriever
 
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
+
 RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 
-reranker = CrossEncoder(RERANKER_MODEL, max_length=512,  model_kwargs={"torch_dtype": "float16"})
+
+@lru_cache
+def get_reranker() -> "CrossEncoder":
+    from sentence_transformers import CrossEncoder
+
+    return CrossEncoder(
+        RERANKER_MODEL, max_length=512, model_kwargs={"torch_dtype": "float16"}
+    )
 
 
 def rerank(
@@ -16,7 +28,7 @@ def rerank(
     k: int = 10,
 ) -> list[tuple[str, float]]:
     documents = [corpus_by_id.at[doc_id, "text"] for doc_id in candidate_ids]
-    results = reranker.rank(query=query, documents=documents, top_k=k)
+    results = get_reranker().rank(query=query, documents=documents, top_k=k)
     return [(candidate_ids[res["corpus_id"]], float(res["score"])) for res in results]
 
 

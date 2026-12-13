@@ -1,6 +1,5 @@
 from generation.models import Claim
 
-
 QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
 
 
@@ -13,3 +12,6 @@ def is_verified(claim: Claim, passages: list[str]) -> bool:
         return False
     quote = normalize(claim.quote).strip('"')
     return bool(quote) and quote in normalize(passages[claim.passage - 1])
+
+def verified_flags(claims: list[Claim], passages: list[str]) -> list[bool]:
+    return [is_verified(claim, passages) for claim in claims]

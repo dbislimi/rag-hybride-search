@@ -1,79 +1,30 @@
 import pandas as pd
-from openai import OpenAI
+from langchain_core.exceptions import OutputParserException
 from pydantic import ValidationError
 
-from generation.models import Answer, Claim
-from generation.verify import is_verified
-from retrieval.reranker import search_reranked
+from generation.chain import build_generation_chain
+from generation.formatting import format_answer
+from generation.models import Claim
+from retrieval.reranker import get_reranker, search_reranked
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
 
-CLIENT = OpenAI(api_key="ollama", base_url="http://localhost:11434/v1")
-MODEL = "qwen3.5:4b-16k"
 MAX_QUERY_CHARS = 500
 
-SYSTEM_PROMPT = """You answer questions about Python 3.12 using only the passages in the user message.
 
-Return a list of claims. Each claim has:
-- text: one sentence of your answer, in your own words. The copy of the passage goes in quote, never here.
-- passage: the id of the passage that supports this sentence.
-- quote: the words from that passage that prove it.
-
-Rules:
-- Copy each quote character for character from one passage. Do not rephrase, fix, shorten with "..." or merge two places.
-- Keep each quote short: one sentence or one line.
-- Use only what the passages say, never your own knowledge.
-- Write between 1 and 4 claims. Read all passages first. The text fields, read one after the other, must form one natural paragraph: first the general idea, then the details, each sentence following from the previous one with linking words.
-- If the passages do not answer the question, set answerable to false and claims to [].
-"""
-
-
-def retrieve_passages(query: str, bm25, dense, corpus_by_id, k: int = 5) -> pd.DataFrame:
-    results = search_reranked(
-        query, bm25, dense, corpus_by_id, k=k
-    )
-    return corpus_by_id.loc[[doc_id for doc_id, _ in results],["text", "source"]]
-
-
-def build_user_prompt(query: str, passages: list[str]):
-    blocks = "\n\n".join(
-        f"<passage id={i}>\n{text}\n</passage>"
-        for i, text in enumerate(passages, start=1)
-    )
-    return f"{blocks}\n\nQuestion: {query}"
-
-
-def generate_answer(user_prompt: str):
-    try:
-        response = CLIENT.responses.parse(
-            model=MODEL,
-            input=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            text_format=Answer,
-            temperature=0,
-            reasoning={"effort": "none"},
-        )
-    except ValidationError as e:
-        print(f"Invalide answer: {e}")
-        return None
-    return response.output_parsed
+def retrieve_passages(
+    query: str, bm25, dense, corpus_by_id, k: int = 5
+) -> pd.DataFrame:
+    results = search_reranked(query, bm25, dense, corpus_by_id, k=k)
+    return corpus_by_id.loc[[doc_id for doc_id, _ in results], ["text", "source"]]
 
 
 def print_answer(claims: list[Claim], texts: list[str], urls: list[str]):
-    sentences: list[str] = []
-    sources: list[tuple[str, str]] = []
-    for claim in claims:
-        if not is_verified(claim, texts):
-            sentences.append(f"{claim.text} [Not verified]")
-            continue
-        sources.append((claim.quote.strip().strip('"'), urls[claim.passage - 1]))
-        sentences.append(f"{claim.text} [{len(sources)}]")
+    formatted_answer = format_answer(claims, texts, urls)
 
-    print(" ".join(sentences))
+    print(formatted_answer.text)
     print()
-    for n, (quote, url) in enumerate(sources, start=1):
-        print(f'[{n}] "{quote}"\n    {url}')
+    for i, source in enumerate(formatted_answer.sources, start=1):
+        print(f"[{i}] '{source.quote}'\n\t{source.url}")
     print()
 
 
@@ -96,17 +47,25 @@ def read_query() -> str | None:
 def main():
     corpus_by_id = load_corpus().set_index("_id")
     bm25, dense = BM25Retriever(), DenseRetriever()
+    get_reranker()  # load the model at startup, not on the first question.
+    chain = build_generation_chain()
 
     while True:
         query = read_query()
         if query is None:
             return
+
         passages = retrieve_passages(query, bm25, dense, corpus_by_id)
         texts = passages["text"].tolist()
 
-        answer = generate_answer(build_user_prompt(query, texts))
-        if answer is None:
+        try:
+            answer = chain.invoke(
+                {"question": query, "passages": texts, "feedback": ""}
+            )
+        except (ValidationError, OutputParserException) as e:
+            print(f"Error: {e}")
             continue
+
         if not answer.answerable:
             print("Not answerable.")
             continue
