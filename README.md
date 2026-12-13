@@ -1,36 +1,101 @@
 # RAG Hybrid Search
 
-A work-in-progress RAG project aiming to answer questions over a document corpus using hybrid search and verifiable sources.
+Question answering over the Python 3.12 documentation, with hybrid retrieval, cross-encoder reranking and quotes that are checked against their sources. Everything runs locally: embeddings and generation through Ollama, reranking with Sentence Transformers.
 
-The goal is to combine keyword and semantic retrieval, rerank relevant passages, and generate answers with citations that can be checked against their sources. The project is at an early stage: the current code explores the retrieval pipeline, while answer generation, citation verification and an API are planned.
+The pipeline works end to end, from HTML pages to a FastAPI endpoint. It is still a learning project: see [Limitations](#limitations).
 
-## Project direction
+## How it works
 
 ```text
-Documents → chunking → lexical and vector indexes
-Question  → hybrid retrieval → RRF → reranking → relevant passages
-          → answer generation → citation verification → answer and sources
+Python docs (HTML) → chunks by section → BM25 index + dense embeddings
+
+Question → BM25 top 50 ─┐
+                        ├→ weighted RRF → reranker → 5 passages
+Question → dense top 50 ┘
+         → LLM (structured claims + quotes) → quote check → answer + sources
 ```
 
-Current experiments use local indexes and models, so the final stack may evolve.
+1. **Ingestion** parses the HTML documentation, splits it by section and keeps a link to the exact anchor on docs.python.org.
+2. **Retrieval** runs BM25 and cosine similarity, merges the two rankings with Reciprocal Rank Fusion, then reranks the 50 candidates with a cross-encoder.
+3. **Generation** is a LangChain (LCEL) chain that returns a list of claims, each with the passage it comes from and a quote from that passage.
+4. **Verification** checks that each quote appears in the cited passage, ignoring whitespace and typographic quotes. A claim that fails is kept but marked `[Not verified]`, and gets no source.
 
-## Current progress
+## API
 
-The first step explores BM25, dense retrieval, weighted Reciprocal Rank Fusion (RRF) and cross-encoder reranking. An evaluation on the **Python 3.12 documentation** helps compare these approaches during development; it is a personal experiment, not the final project evaluation.
+| Route | Description |
+| --- | --- |
+| `GET /health` | Returns `{"status": "ok"}` |
+| `POST /ask` | Takes a `question` (1 to 500 characters), returns the answer and its sources |
 
-## Current retrieval pipeline
+```bash
+curl -X POST http://127.0.0.1:8000/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "How does a context manager work?"}'
+```
 
-1. Parse the Python 3.12 HTML documentation and split it into chunks by section.
-2. Build a BM25 index and dense document embeddings, cached locally for subsequent runs.
-3. Retrieve candidates with BM25 and cosine similarity, then combine their rankings using weighted RRF.
-4. Optionally rerank the candidates with a cross-encoder.
-5. Compare methods using mean NDCG@10 on a reproducible set of LLM-generated queries. Retrieved chunks are grouped by section before scoring.
+Example response, shortened to the first two claims:
 
-The evaluation compares BM25, dense retrieval, dense retrieval with reranking, and several weighted hybrid variants, each with and without reranking. Answer generation and citation verification are still to come.
+```json
+{
+  "answerable": true,
+  "text": "A context manager is an object that defines the runtime context to be established when executing a with statement. [1] The context manager handles the entry into, and the exit from, the desired runtime context for the execution of the block of code. [2]",
+  "sources": [
+    {
+      "quote": "A context manager is an object that defines the runtime context to be established when executing a with statement.",
+      "url": "https://docs.python.org/3.12/reference/datamodel.html#with-statement-context-managers"
+    },
+    {
+      "quote": "The context manager handles the entry into, and the exit from, the desired runtime context for the execution of the block of code.",
+      "url": "https://docs.python.org/3.12/reference/datamodel.html#with-statement-context-managers"
+    }
+  ]
+}
+```
+
+When the passages do not answer the question, `answerable` is `false` and both `text` and `sources` are empty. The API returns 422 for an invalid question, 502 when the model output cannot be parsed and 503 when the generation step cannot reach the LLM server.
+
+## Getting started
+
+### Prerequisites
+
+Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) and a running [Ollama](https://ollama.com/) server on `localhost:11434`.
+
+### Install
+
+```bash
+git clone https://github.com/dbislimi/rag-hybride-search.git
+cd rag-hybride-search
+uv sync
+ollama pull znbang/bge:small-en-v1.5-f16
+ollama create qwen3.5:4b-16k -f evaluation/Modelfile
+```
+
+Download the HTML archive of the [Python 3.12 documentation](https://docs.python.org/3.12/download.html), extract it into `data/python-3.12-docs-html/`, then build the corpus:
+
+```bash
+uv run python -m ingestion.build_corpus
+```
+
+### Run
+
+```bash
+uv run uvicorn api.main:app           # HTTP API, docs at http://127.0.0.1:8000/docs
+uv run python -m generation.answer    # or ask questions in the terminal
+```
+
+The first run downloads the reranker from Hugging Face and builds the indexes, which takes time and disk space. Indexes are stored in `indexes/` and reused afterwards. If the corpus, the chunking or the embedding model changes, delete `indexes/python-3.12-docs/`.
+
+### Test
+
+```bash
+uv run pytest
+```
+
+The tests cover quote verification, answer formatting and the API, including its error codes. They replace the models with fakes, so they need neither Ollama nor the corpus.
 
 ## Retrieval results
 
-Mean NDCG@10 × 100 over 190 queries on the Python 3.12 documentation (6,633 chunks), with 50 candidates per query:
+Mean NDCG@10 × 100 over 190 queries on 6,633 chunks, with 50 candidates per query:
 
 | Method | Without reranking | With reranking |
 | --- | ---: | ---: |
@@ -42,75 +107,43 @@ Mean NDCG@10 × 100 over 190 queries on the Python 3.12 documentation (6,633 chu
 | Hybrid, BM25:dense 5:95 | 73.62 | 77.86 |
 
 - Reranking gives the largest gain over dense retrieval alone (+5.6 points).
-- Hybrid search has not shown a clear benefit so far: the best variant without reranking is only 1.3 points above dense retrieval.
+- Hybrid search has not shown a clear benefit on this query set: the best variant without reranking is 1.3 points above dense retrieval.
 - When the dense weight is at least twice the BM25 weight, the 50 fused candidates are the same set as the 50 dense candidates (with `rrf_k = 60`), so reranked scores are identical to dense + reranking.
+- The API uses the 1:1 weighting, 0.2 point below the best reranked score.
 
-Each query was generated from a single section, which is its only relevant result. These scores are useful to compare methods during development, not as an absolute measure of quality. The full history is in `evaluation/results/evaluation_history.json`.
+Each query was generated by an LLM from a single section, which is its only relevant result. The scores compare methods during development; they are not an absolute measure of quality. The full history is in [`evaluation/results/evaluation_history.json`](evaluation/results/evaluation_history.json).
 
-## Current stack
-
-- **Python 3.11+** and [uv](https://docs.astral.sh/uv/)
-- **BM25** with `bm25s`
-- **Embeddings** with `znbang/bge:small-en-v1.5-f16` served by Ollama
-- **Reranking** with `BAAI/bge-reranker-v2-m3` and Sentence Transformers
-- **Dataset**: [Python 3.12 documentation](https://docs.python.org/3.12/download.html) (HTML)
-
-## Getting started
-
-### Prerequisites
-
-Install Python 3.11 or newer, uv and [Ollama](https://ollama.com/). Start the Ollama server and pull the embedding model:
+To run the benchmark again:
 
 ```bash
-ollama serve
-```
-
-In another terminal:
-
-```bash
-ollama pull znbang/bge:small-en-v1.5-f16
-```
-
-The application connects to Ollama at `http://localhost:11434/v1/`. The first run also downloads the reranker model from Hugging Face and builds the indexes, which can take time and disk space.
-
-### Installation and running the experiment
-
-```bash
-git clone https://github.com/dbislimi/rag-hybride-search.git
-cd rag-hybride-search
-uv sync
-# Extract the HTML documentation archive into data/python-3.12-docs-html/
-uv run python -m ingestion.build_corpus
 uv run python -m evaluation.evaluate
 ```
 
-The script prints mean NDCG@10 multiplied by 100 for each method and records the configuration and scores in `evaluation/results/evaluation_history.json`. Indexes are stored in `indexes/` and reused on later runs. If the corpus, chunking or embedding model changes, remove `indexes/python-3.12-docs/` before evaluating again.
+The queries and relevance judgments are versioned in `evaluation/dataset/`. To regenerate them, run `evaluation.build_queries_sample` then `evaluation.generate_queries`. Sample size, seed, candidate count and cutoff are set in `EvalConfig`, hybrid weights in `HYBRID_VARIANTS`.
 
-The queries and relevance judgments are versioned in `evaluation/dataset/`. To regenerate them:
+## Limitations
 
-```bash
-ollama create qwen3.5:4b-16k -f evaluation/Modelfile
-uv run python -m evaluation.build_queries_sample
-uv run python -m evaluation.generate_queries
-```
+- A verified quote proves that the text exists in the passage, not that it supports the claim.
+- The check is strict and the 4B model does not always copy quotes exactly. Some answers come back entirely `[Not verified]`.
+- Generation quality has not been evaluated yet, only retrieval.
+- Model names and the Ollama URL are constants in the code, not configuration.
+- Built for English questions over a single corpus.
 
-## Configuration
+## Next steps
 
-Edit `EvalConfig` in `evaluation/evaluate.py` to change the sample size, random seed, number of candidates or evaluation cutoff. Defaults are 200 queries, seed 42, 50 candidates and a cutoff of 10. Hybrid weights are defined in `HYBRID_VARIANTS`; model names are defined in `retrieval/retrievers.py` and `retrieval/reranker.py`. Chunk size and overlap are defined in `ingestion/parse_html.py`.
+- Send unverified claims back to the model for a second attempt.
+- Check that each quote actually supports its claim.
+- Evaluate generated answers, including questions the documentation cannot answer.
 
 ## Project structure
 
 ```text
-├── ingestion/              # HTML parsing, chunking and corpus building
-├── retrieval/              # BM25, dense retrieval, RRF and reranking
-├── evaluation/
-│   ├── evaluate.py         # Run and record the benchmark
-│   ├── eval_model.py       # Evaluation history models
-│   ├── build_queries_sample.py
-│   ├── generate_queries.py
-│   ├── dataset/            # Queries and relevance judgments
-│   └── results/            # Evaluation history
-├── data/                   # Documentation and corpus (not versioned)
-├── pyproject.toml
-└── uv.lock
+├── ingestion/      # HTML parsing, chunking and corpus building
+├── retrieval/      # BM25, dense retrieval, RRF and reranking
+├── generation/     # Prompt, LCEL chain, quote verification and CLI
+├── api/            # FastAPI service
+├── evaluation/     # Retrieval benchmark, dataset and history
+├── tests/
+├── data/           # Documentation and corpus (not versioned)
+└── indexes/        # BM25 and dense indexes (not versioned)
 ```
