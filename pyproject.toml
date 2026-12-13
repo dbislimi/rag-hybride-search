@@ -10,6 +10,7 @@ dependencies = [
     "datasets>=5.2.0",
     "docutils>=0.23",
     "langchain>=1.5.2",
+    "langchain-openai>=1.8.9",
     "langchain-text-splitters>=1.2.0",
     "markdownify>=1.2.4",
     "markitdown>=0.1.9",
