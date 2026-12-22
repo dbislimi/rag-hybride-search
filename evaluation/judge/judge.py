@@ -6,8 +6,10 @@ from langchain_core.runnables import Runnable
 from pydantic import BaseModel
 
 from generation.chain import BASE_URL, MODEL, build_llm
-from retrieval.retrievers import load_parquet
-from evaluation.build_judge_pairs import OUTPUT_DIR
+from evaluation import DATASET_DIR
+
+OUTPUT_DIR = DATASET_DIR / "judge_annotation"
+
 
 class Judgment(BaseModel):
     reason: str

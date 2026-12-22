@@ -67,7 +67,7 @@ git clone https://github.com/dbislimi/rag-hybride-search.git
 cd rag-hybride-search
 uv sync
 ollama pull znbang/bge:small-en-v1.5-f16
-ollama create qwen3.5:4b-16k -f evaluation/Modelfile
+ollama create qwen3.5:4b-16k -f generation/Modelfile
 ```
 
 Download the HTML archive of the [Python 3.12 documentation](https://docs.python.org/3.12/download.html), extract it into `data/python-3.12-docs-html/`, then build the corpus:
@@ -119,7 +119,7 @@ To run the benchmark again:
 uv run python -m evaluation.evaluate
 ```
 
-The queries and relevance judgments are versioned in `evaluation/dataset/`. To regenerate them, run `evaluation.build_queries_sample` then `evaluation.generate_queries`. Sample size, seed, candidate count and cutoff are set in `EvalConfig`, hybrid weights in `HYBRID_VARIANTS`.
+The queries and relevance judgments are versioned in `evaluation/dataset/`. To rebuild them, run these modules of `evaluation.builders` in order: `build_queries_sample`, `generate_identifier_queries`, `generate_paraphrase_queries`, `build_neighbor_pairs`, `generate_multi_queries`, `build_dataset`. The multi-section queries kept after review are listed in `evaluation/dataset/multi_review.csv`. Sample size, seed, candidate count and cutoff are set in `EvalConfig`, hybrid weights in `HYBRID_VARIANTS`.
 
 ## Limitations
 
@@ -142,7 +142,7 @@ The queries and relevance judgments are versioned in `evaluation/dataset/`. To r
 ├── retrieval/      # BM25, dense retrieval, RRF and reranking
 ├── generation/     # Prompt, LCEL chain, quote verification and CLI
 ├── api/            # FastAPI service
-├── evaluation/     # Retrieval benchmark, dataset and history
+├── evaluation/     # Retrieval benchmark: builders/, judge/, dataset/ and results/
 ├── tests/
 ├── data/           # Documentation and corpus (not versioned)
 └── indexes/        # BM25 and dense indexes (not versioned)

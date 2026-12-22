@@ -3,8 +3,8 @@ from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
 from evaluation import DATASET_DIR
-from evaluation.build_queries_sample import SAMPLE_PATH
-from evaluation.generate_queries import (
+from evaluation.builders.build_queries_sample import SAMPLE_PATH
+from evaluation.builders.common import (
     QueryOutput,
     Stripped,
     build_query_chain,

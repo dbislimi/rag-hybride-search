@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from evaluation import DATASET_DIR
-from evaluation.build_queries_sample import filter_units
+from evaluation.builders.build_queries_sample import filter_units
 from ingestion.build_corpus import OUT_DIR
 from retrieval.retrievers import DENSE_DIR
 

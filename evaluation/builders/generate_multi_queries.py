@@ -3,15 +3,15 @@ from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
 from evaluation import DATASET_DIR
-from evaluation.build_neighbor_pairs import PAIRS_PATH
-from evaluation.build_queries_sample import filter_units
-from evaluation.generate_queries import (
+from evaluation.builders.build_neighbor_pairs import PAIRS_PATH
+from evaluation.builders.build_queries_sample import filter_units
+from evaluation.builders.common import (
     QueryOutput,
     Stripped,
     build_query_chain,
     get_completion,
 )
-from evaluation.generate_paraphrase_queries import reuses_identifier
+from evaluation.builders.generate_paraphrase_queries import reuses_identifier
 from ingestion.build_corpus import OUT_DIR
 
 CANDIDATES_PATH = DATASET_DIR / "multi_candidates.parquet"
