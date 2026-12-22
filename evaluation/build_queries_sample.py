@@ -7,13 +7,12 @@ from ingestion.parse_html import LEVELS, pre_to_fence
 SAMPLE_PATH = OUT_DIR / "sample_units.parquet"
 MIN_CHARS, MAX_CHARS = 600, 6000
 QUOTAS = {
-    "library": 60,
-    "tutorial": 40,
-    "reference": 40,
-    "howto": 25,
-    "faq": 15,
-    "c-api": 10,
-    "using": 10
+    "library": 190,
+    "tutorial": 50,
+    "reference": 50,
+    "howto": 55,
+    "faq": 35,
+    "using": 20,
 }
 SEED = 42
 
@@ -48,7 +47,7 @@ def sample_units(df: pd.DataFrame, quotas: dict[str,int], seed: int) -> pd.DataF
     return pd.concat(parts)
 
 def main():
-    out = OUT_DIR / "tmp_units.parquet"
+    out = OUT_DIR / "all_units.parquet"
     df: pd.DataFrame
 
     if not out.exists():

@@ -17,6 +17,8 @@ BM25_DIR = ROOT / "indexes" / DATA_DIR.name / "bm25"
 DENSE_DIR = ROOT / "indexes" / DATA_DIR.name / "dense"
 EMBEDDING_MODEL = "znbang/bge:small-en-v1.5-f16"
 
+def load_parquet(name: str) -> pd.DataFrame:
+    return pd.read_parquet(DATA_DIR / f"{name}.parquet")
 
 def load_corpus() -> pd.DataFrame:
     return pd.read_parquet(DATA_DIR / "corpus.parquet")

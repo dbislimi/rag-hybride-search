@@ -1,0 +1,25 @@
+pair_id,claude_score,claude_reason
+p00,0,The section lists C functions for module objects; it says nothing about raw unicode escape conversion.
+p01,1,"The section describes the bytecode cache (__pycache__, .pyc), which speeds up loading, not finding modules."
+p02,2,"The section gives both directions of the Raw-Unicode-Escape codec (decode to Unicode object, encode to bytes), though through the C API."
+p03,1,The section shows argparse basics but nothing about arguments starting with a minus sign.
+p04,0,The section is about the pathlib slash operator; nothing on Windows long path support.
+p05,0,"The section covers reading and writing files with an encoding, not raw unicode escape strings."
+p06,0,"The section lists importlib functions (import_module, reload); it does not explain replacing the import system with hooks."
+p07,2,The section gives the exact steps: the group policy or the LongPathsEnabled registry key.
+p08,1,"The section shows a TCP echo client; it is the related client side, not a server."
+p09,2,The section explains how argparse treats arguments starting with - and shows the -- separator.
+p10,2,"The section says to replace sys.meta_path with a custom hook or replace __import__, and how to block modules from find_spec."
+p11,1,"The section shows how to register finders on sys.meta_path and sys.path_hooks, but only appends them; it does not show replacing the standard system."
+p12,0,"The section is about C reference counts, unrelated to sets."
+p13,2,"The section shows how to create sets, remove duplicates and use union, intersection, difference and symmetric difference."
+p14,2,"The section explains that sys.modules is the first cache checked during import search, and how to invalidate it."
+p15,0,"The section is about ExitStack and context managers, not the contextvars module."
+p16,0,The section lists DTrace markers; the import markers do not explain any caching.
+p17,2,The section is a complete TCP echo server using loop.create_server and serve_forever.
+p18,0,The section documents only the C API of context variables; nothing a Python developer can use.
+p19,2,"The section covers copy_context, Context.run and the Context mapping methods, with an example."
+p20,0,The section covers os.path functions; nothing on enabling long path support.
+p21,0,"The section is about sqlite3 Connection objects, unrelated to sets."
+p22,0,The section describes how Windows quotes arguments in subprocess; nothing about arguments starting with a minus sign.
+p23,2,"The section documents loop.create_server in detail: protocol factory, host, port, ssl, start_serving and serve_forever."
