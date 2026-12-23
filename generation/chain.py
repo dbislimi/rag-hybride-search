@@ -5,8 +5,8 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_openai import ChatOpenAI
 
-from generation.models import Answer
-from generation.prompts import GENERATE_PROMPT, REFORMULATE_PROMPT, format_passages
+from generation.models import Answer, SubQueries
+from generation.prompts import GENERATE_PROMPT, REFORMULATE_PROMPT, format_passages, SPLIT_PROMPT
 from generation.verify import normalize
 
 MODEL = "qwen3.5:4b-16k"
@@ -41,6 +41,13 @@ def build_reformulation_chain(
     chain = REFORMULATE_PROMPT | llm | StrOutputParser()
     return cast(Runnable[dict[str, Any], str], chain)
 
+def build_split_chain(
+    model: str = MODEL, base_url: str = BASE_URL
+) -> Runnable[dict[str, Any], SubQueries]:
+    llm = build_llm(model, base_url)
+    chain = SPLIT_PROMPT | llm.with_structured_output(SubQueries)
+    return cast(Runnable[dict[str, Any], SubQueries], chain)
+
 
 def to_queries(question: str, rewritten: str) -> list[str]:
     """Clean the model output and build the list of search queries.
@@ -53,6 +60,17 @@ def to_queries(question: str, rewritten: str) -> list[str]:
     if not query or normalize(query).casefold() == normalize(question).casefold():
         return [question]
     return [question, query]
+
+
+def to_subqueries(question: str, queries: list[str]) -> list[str]:
+    unique: dict[str, str] = {}
+    for query in queries:
+        cleaned = query.strip()
+        if cleaned:
+            unique.setdefault(normalize(cleaned).casefold(), cleaned)
+    if len(unique) < 2:
+        return [question]
+    return list(unique.values())[:2]
 
 
 def build_reformulate(

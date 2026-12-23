@@ -20,3 +20,20 @@ def hybrid_candidates(
             scores[doc_id] += weight / (rrf_k + rank)
 
     return sorted(scores.items(), key=lambda x: (-x[1], x[0]))[:candidate_k]
+
+
+def interleave_by_section(rankings: list[list[str]], k: int) -> list[str]:
+    active = [iter(ranking) for ranking in rankings]
+    kept: dict[str, str] = {}
+
+    while active:
+        for it in list(active):
+            chunk_id = next((chunk_id for chunk_id in it if (unit_id := chunk_id.rsplit("::",1)[0]) not in kept), None)
+            if chunk_id is None:
+                active.remove(it)
+                continue
+            kept[unit_id] = chunk_id
+            if len(kept) >= k:
+                return list(kept.values())
+
+    return list(kept.values())

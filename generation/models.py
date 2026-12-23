@@ -20,3 +20,8 @@ class Source(BaseModel):
 class FormattedAnswer(BaseModel):
     text: str
     sources: list[Source]
+
+
+class SubQueries(BaseModel):
+    two_subjects: bool
+    queries: list[str]
