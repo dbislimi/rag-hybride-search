@@ -177,7 +177,7 @@ uv run python -m evaluation.pooling.judge_pool              # several hours, res
 uv run python -m evaluation.pooling.build_qrels             # updates qrels.parquet
 ```
 
-On 24 annotated pairs, the judge agrees with a Claude reference on 83% of the grades (Cohen's kappa 0.73). This measures agreement between two LLMs on a small sample, not accuracy against a human.
+On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of the grades, depending on the run. In a separate review of 20 non-source sections it graded 2, Claude agreed on 11 and would have graded 8 as partial and 1 as irrelevant. This measures agreement between two LLMs on small samples, not accuracy against a human.
 
 ## Limitations
 
