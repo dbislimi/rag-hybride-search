@@ -2,7 +2,7 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation.builders.common import (
+from evaluation.queries.common import (
     QueryOutput,
     Stripped,
     build_query_chain,

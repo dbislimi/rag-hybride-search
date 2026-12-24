@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 from pydantic import TypeAdapter
 
-from evaluation.build_rankings import HYBRID_VARIANTS
-from evaluation.eval_model import (
+from evaluation.retrieval.build_rankings import HYBRID_VARIANTS
+from evaluation.retrieval.eval_model import (
     ConfigEvals,
     EvalConfig,
     EvalHistory,

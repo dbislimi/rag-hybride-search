@@ -158,23 +158,23 @@ The history of runs is in [`evaluation/results/evaluation_history.json`](evaluat
 ### Run the benchmark
 
 ```bash
-uv run python -m evaluation.build_rankings   # run every method once, about 25 minutes
-uv run python -m evaluation.evaluate         # score the cached rankings, a few seconds
+uv run python -m evaluation.retrieval.build_rankings   # run every method once, about 25 minutes
+uv run python -m evaluation.retrieval.evaluate         # score the cached rankings, a few seconds
 ```
 
-Run `build_rankings` again after any change to retrieval, chunking or the queries. It reads the cached sub-questions in `evaluation/dataset/subqueries.parquet`; after a change to the queries or the splitting prompt, delete that file and run `uv run python -m evaluation.builders.split_queries`. On a 6 GB GPU, let Ollama unload the LLM before starting the reranker. Hybrid weights are set in `HYBRID_VARIANTS` (`build_rankings.py`), cutoffs and candidate count in `EvalConfig` (`eval_model.py`).
+Run `build_rankings` again after any change to retrieval, chunking or the queries. It reads the cached sub-questions in `evaluation/cache/subqueries.parquet`; after a change to the queries or the splitting prompt, delete that file and run `uv run python -m evaluation.retrieval.split_queries`. On a 6 GB GPU, let Ollama unload the LLM before starting the reranker. Hybrid weights are set in `HYBRID_VARIANTS` (`build_rankings.py`), cutoffs and candidate count in `EvalConfig` (`eval_model.py`).
 
-The queries and relevance judgments are versioned in `evaluation/dataset/`. To rebuild them, run these modules of `evaluation.builders` in order: `build_queries_sample`, `generate_identifier_queries`, `generate_paraphrase_queries`, `build_neighbor_pairs`, `generate_multi_queries`, `build_dataset`. The `multi` queries kept after review are listed in `evaluation/dataset/multi_review.csv`.
+The queries and relevance judgments are versioned in `evaluation/dataset/`. To rebuild them, run these modules of `evaluation.queries` in order: `build_queries_sample`, `generate_identifier_queries`, `generate_paraphrase_queries`, `build_neighbor_pairs`, `generate_multi_queries`, `build_dataset`. The generated questions, before filtering, are in `evaluation/dataset/candidates/`, and the `multi` queries kept after review are listed in `evaluation/dataset/multi_review.csv`. Script outputs such as rankings and answers go to `evaluation/cache/`.
 
 ### Pooled judgments (in progress)
 
 To stop penalising sections that are relevant but are not the source, the top 10 of every method is pooled and graded 0, 1 or 2 by the local LLM. Sections graded 1 or 2 are then added to the relevance judgments. **The results above do not include this step yet.**
 
 ```bash
-uv run python -m evaluation.builders.build_queries_sample   # writes the section texts
-uv run python -m evaluation.pooling.build_pool
-uv run python -m evaluation.pooling.judge_pool              # several hours, resumes where it stopped
-uv run python -m evaluation.pooling.build_qrels             # updates qrels.parquet
+uv run python -m evaluation.queries.build_queries_sample   # writes the section texts
+uv run python -m evaluation.judgments.build_pool
+uv run python -m evaluation.judgments.judge_pool           # several hours, resumes where it stopped
+uv run python -m evaluation.judgments.build_qrels          # updates qrels.parquet
 ```
 
 On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of the grades, depending on the run. In a separate review of 20 non-source sections it graded 2, Claude agreed on 11 and would have graded 8 as partial and 1 as irrelevant. This measures agreement between two LLMs on small samples, not accuracy against a human.
@@ -237,7 +237,7 @@ uv run python -m evaluation.answers.generate_answers   # about 16 minutes, resum
 uv run python -m evaluation.answers.report             # no model
 ```
 
-Delete `evaluation/dataset/answers.parquet` after a change to the prompt or the passages, otherwise the old answers are kept.
+Delete `evaluation/cache/answers.parquet` after a change to the prompt or the passages, otherwise the old answers are kept.
 
 ## Limitations
 
@@ -264,7 +264,14 @@ Delete `evaluation/dataset/answers.parquet` after a change to the prompt or the 
 ├── retrieval/      # BM25, dense retrieval, RRF and reranking
 ├── generation/     # Prompt, LCEL chain, LangGraph graph and quote verification
 ├── api/            # FastAPI service
-├── evaluation/     # Benchmarks: builders/, judge/, pooling/, answers/, dataset/ and results/
+├── evaluation/
+│   ├── queries/    # Generate the benchmark questions
+│   ├── judgments/  # LLM judge, pooling and relevance judgments
+│   ├── retrieval/  # Rank every query and score the methods
+│   ├── answers/    # Generate and check the answers
+│   ├── dataset/    # Queries, relevance judgments and reviews
+│   ├── cache/      # Script outputs, some take hours to compute
+│   └── results/    # History of retrieval scores
 ├── tests/
 ├── data/           # Documentation and corpus (not versioned)
 └── indexes/        # BM25 and dense indexes (not versioned)

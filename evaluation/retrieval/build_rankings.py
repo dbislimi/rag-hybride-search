@@ -3,7 +3,7 @@ from typing import Any
 import pandas as pd
 from tqdm import tqdm
 
-from evaluation.eval_model import EvalConfig
+from evaluation.retrieval.eval_model import EvalConfig
 from paths import QUERIES_PATH, RANKINGS_PATH, SUBQUERIES_PATH
 from retrieval.fusion import hybrid_candidates, interleave_by_section
 from retrieval.reranker import rerank
@@ -74,7 +74,7 @@ def load_subqueries(queries: pd.DataFrame) -> pd.Series:
     if missing:
         raise ValueError(
             f"{len(missing)} queries have no sub-queries, "
-            "run evaluation.builders.split_queries"
+            "run evaluation.retrieval.split_queries"
         )
     return subqueries
 

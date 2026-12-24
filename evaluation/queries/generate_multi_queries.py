@@ -2,14 +2,14 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation.builders.build_queries_sample import filter_units
-from evaluation.builders.common import (
+from evaluation.queries.build_queries_sample import filter_units
+from evaluation.queries.common import (
     QueryOutput,
     Stripped,
     build_query_chain,
     get_completion,
 )
-from evaluation.builders.generate_paraphrase_queries import reuses_identifier
+from evaluation.queries.generate_paraphrase_queries import reuses_identifier
 from paths import ALL_UNITS_PATH, MULTI_CANDIDATES_PATH, NEIGHBOR_PAIRS_PATH
 
 SAVE_EVERY = 5

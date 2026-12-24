@@ -1,6 +1,6 @@
 import pandas as pd
 
-from evaluation.eval_model import EvalConfig
+from evaluation.retrieval.eval_model import EvalConfig
 from paths import POOL_PATH, RANKINGS_PATH
 
 

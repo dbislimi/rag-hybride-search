@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from evaluation.builders.build_queries_sample import filter_units
+from evaluation.queries.build_queries_sample import filter_units
 from paths import ALL_UNITS_PATH, DENSE_DIR, NEIGHBOR_PAIRS_PATH
 
 EXCLUDED_FOLDERS = ("c-api", "whatsnew", "deprecations")

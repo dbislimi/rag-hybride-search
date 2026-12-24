@@ -25,14 +25,14 @@ MULTI_REVIEW_PATH = DATASET_DIR / "multi_review.csv"
 JUDGE_ANNOTATION_DIR = DATASET_DIR / "judge_annotation"
 
 # Evaluation: generated questions, before filtering
-CANDIDATES_DIR = DATASET_DIR
+CANDIDATES_DIR = DATASET_DIR / "candidates"
 NEIGHBOR_PAIRS_PATH = CANDIDATES_DIR / "neighbor_pairs.parquet"
 IDENTIFIER_CANDIDATES_PATH = CANDIDATES_DIR / "identifier_candidates.parquet"
 PARAPHRASE_CANDIDATES_PATH = CANDIDATES_DIR / "paraphrase_candidates.parquet"
 MULTI_CANDIDATES_PATH = CANDIDATES_DIR / "multi_candidates.parquet"
 
 # Evaluation: script outputs that can be computed again
-CACHE_DIR = DATASET_DIR
+CACHE_DIR = ROOT / "evaluation" / "cache"
 SUBQUERIES_PATH = CACHE_DIR / "subqueries.parquet"
 RANKINGS_PATH = CACHE_DIR / "rankings.parquet"
 POOL_PATH = CACHE_DIR / "pool.parquet"

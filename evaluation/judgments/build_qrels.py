@@ -1,6 +1,6 @@
 import pandas as pd
 
-from evaluation.pooling.judge_pool import (
+from evaluation.judgments.judge_pool import (
     expand_windows,
     load_pairs,
     load_scores,

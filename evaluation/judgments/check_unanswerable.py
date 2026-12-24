@@ -4,10 +4,10 @@ import pandas as pd
 import torch
 from tqdm import tqdm
 
-from evaluation.build_rankings import get_predictions, to_sections
-from evaluation.eval_model import EvalConfig
-from evaluation.judge.judge import build_judge_chain
-from evaluation.pooling.judge_pool import expand_windows, judge_windows, load_documents
+from evaluation.retrieval.build_rankings import get_predictions, to_sections
+from evaluation.retrieval.eval_model import EvalConfig
+from evaluation.judgments.judge import build_judge_chain
+from evaluation.judgments.judge_pool import expand_windows, judge_windows, load_documents
 from paths import UNANSWERABLE_PATH, UNANSWERABLE_SCORES_PATH
 from retrieval.reranker import get_reranker
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus

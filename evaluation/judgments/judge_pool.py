@@ -4,7 +4,7 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation.judge.judge import Judgment, build_judge_chain, score_pairs
+from evaluation.judgments.judge import Judgment, build_judge_chain, score_pairs
 from paths import ALL_UNITS_PATH, POOL_PATH, POOL_SCORES_PATH, QUERIES_PATH
 
 MAX_WINDOW_CHARS = 20_000
