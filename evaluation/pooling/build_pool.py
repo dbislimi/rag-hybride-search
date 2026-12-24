@@ -1,9 +1,7 @@
 import pandas as pd
 
-from evaluation import DATASET_DIR, RANKINGS_PATH
 from evaluation.eval_model import EvalConfig
-
-POOL_PATH = DATASET_DIR / "pool.parquet"
+from paths import POOL_PATH, RANKINGS_PATH
 
 
 def build_pool(config: EvalConfig) -> pd.DataFrame:

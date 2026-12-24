@@ -4,9 +4,8 @@ from pathlib import Path
 import pandas as pd
 from langchain_text_splitters import HTMLSemanticPreservingSplitter
 
-from ingestion.parse_html import DATA_DIR, DOC_DIR, LEVELS, parse_html, splitter
-
-OUT_DIR = DATA_DIR / "python-3.12-docs"
+from ingestion.parse_html import LEVELS, parse_html, splitter
+from paths import CORPUS_PATH, DOC_DIR
 
 EXCLUDED_DIRS = {"_sources", "_static"}
 EXCLUDED_ROOT = {
@@ -65,8 +64,7 @@ def build_corpus(splitter: HTMLSemanticPreservingSplitter) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    out = OUT_DIR / "corpus.parquet"
-    out.parent.mkdir(exist_ok=True)
+    CORPUS_PATH.parent.mkdir(exist_ok=True)
     df = build_corpus(splitter)
-    df.to_parquet(out, index=False)
-    print(f"{len(df)} chunks -> {out}")
+    df.to_parquet(CORPUS_PATH, index=False)
+    print(f"{len(df)} chunks -> {CORPUS_PATH}")

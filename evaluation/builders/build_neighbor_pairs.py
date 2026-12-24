@@ -1,12 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from evaluation import DATASET_DIR
 from evaluation.builders.build_queries_sample import filter_units
-from ingestion.build_corpus import OUT_DIR
-from retrieval.retrievers import DENSE_DIR
+from paths import ALL_UNITS_PATH, DENSE_DIR, NEIGHBOR_PAIRS_PATH
 
-PAIRS_PATH = DATASET_DIR / "neighbor_pairs.parquet"
 EXCLUDED_FOLDERS = ("c-api", "whatsnew", "deprecations")
 MIN_SIMILARITY, MAX_SIMILARITY = 0.82, 0.90
 N_PAIRS = 500
@@ -52,9 +49,9 @@ def pick_disjoint(pairs: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    units = filter_units(pd.read_parquet(OUT_DIR / "all_units.parquet"))
+    units = filter_units(pd.read_parquet(ALL_UNITS_PATH))
     units = units[~units["parent_id"].str.startswith(EXCLUDED_FOLDERS)]
     pairs = pick_disjoint(candidate_pairs(units["parent_id"].tolist()), N_PAIRS, SEED)
     pairs["question_type"] = [QUESTION_TYPES[i % 3] for i in range(len(pairs))]
-    pairs.to_parquet(PAIRS_PATH, index=False)
+    pairs.to_parquet(NEIGHBOR_PAIRS_PATH, index=False)
     print(len(pairs), pairs["similarity"].describe().round(3).to_dict())

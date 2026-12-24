@@ -4,16 +4,14 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
-from evaluation.builders.build_queries_sample import SAMPLE_PATH
 from evaluation.builders.common import (
     QueryOutput,
     Stripped,
     build_query_chain,
     get_completion,
 )
+from paths import PARAPHRASE_CANDIDATES_PATH, SAMPLE_UNITS_PATH
 
-CANDIDATES_PATH = DATASET_DIR / "paraphrase_candidates.parquet"
 SAVE_EVERY = 10
 MAX_QUESTION_WORDS = 25
 
@@ -91,17 +89,17 @@ def build_row(
 
 
 def load_rows() -> list[dict[str, str]]:
-    if not CANDIDATES_PATH.exists():
+    if not PARAPHRASE_CANDIDATES_PATH.exists():
         return []
-    return pd.read_parquet(CANDIDATES_PATH).to_dict("records")
+    return pd.read_parquet(PARAPHRASE_CANDIDATES_PATH).to_dict("records")
 
 
 def save_rows(rows: list[dict[str, str]]) -> None:
-    pd.DataFrame(rows).to_parquet(CANDIDATES_PATH, index=False)
+    pd.DataFrame(rows).to_parquet(PARAPHRASE_CANDIDATES_PATH, index=False)
 
 
 def main() -> None:
-    sample = pd.read_parquet(SAMPLE_PATH)
+    sample = pd.read_parquet(SAMPLE_UNITS_PATH)
     rows = load_rows()
     done = {row["unit_id"] for row in rows}
     todo = sample[~sample["parent_id"].isin(done)]

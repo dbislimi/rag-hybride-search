@@ -1,15 +1,14 @@
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score, confusion_matrix
 
-from evaluation import DATASET_DIR
+from paths import JUDGE_ANNOTATION_DIR
 
-ANNOTATION_DIR = DATASET_DIR / "judge_annotation"
 LABELS = [0, 1, 2]
 
 
 def load_scores() -> pd.DataFrame:
-    judge = pd.read_csv(ANNOTATION_DIR / "judge_scores.csv")
-    claude = pd.read_csv(ANNOTATION_DIR / "claude_scores.csv")
+    judge = pd.read_csv(JUDGE_ANNOTATION_DIR / "judge_scores.csv")
+    claude = pd.read_csv(JUDGE_ANNOTATION_DIR / "claude_scores.csv")
     merged = judge.merge(claude, on="pair_id", validate="one_to_one")
 
     failures = merged["judge_score"].isna().sum()

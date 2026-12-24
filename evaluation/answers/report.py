@@ -2,11 +2,10 @@ import json
 
 import pandas as pd
 
-from evaluation import DATASET_DIR, RANKINGS_PATH
 from evaluation.answers.build_passages import load_sample
-from evaluation.answers.generate_answers import ANSWERS_PATH
 from generation.models import Claim
 from generation.verify import verified_flags
+from paths import ANSWERS_PATH, PASSAGES_PATH, RANKINGS_PATH
 from retrieval.retrievers import load_corpus
 
 BENCHMARK_METHOD = "hybrid balanced + rerank"
@@ -120,7 +119,7 @@ def main() -> None:
     sample = load_sample()
     answerable = sample[sample["type"] != "unanswerable"]
 
-    passages = pd.read_parquet(DATASET_DIR / "passages.parquet")
+    passages = pd.read_parquet(PASSAGES_PATH)
     answerable = add_retrieval(answerable, sections_by_query(passages), "chunk_recall")
 
     rankings = pd.read_parquet(RANKINGS_PATH)

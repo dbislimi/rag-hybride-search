@@ -1,10 +1,10 @@
 import pandas as pd
 from langchain_text_splitters import HTMLSemanticPreservingSplitter
 
-from ingestion.build_corpus import OUT_DIR, build_corpus
+from ingestion.build_corpus import build_corpus
 from ingestion.parse_html import LEVELS, pre_to_fence
+from paths import ALL_UNITS_PATH, SAMPLE_UNITS_PATH
 
-SAMPLE_PATH = OUT_DIR / "sample_units.parquet"
 MIN_CHARS, MAX_CHARS = 600, 6000
 QUOTAS = {
     "library": 190,
@@ -47,19 +47,18 @@ def sample_units(df: pd.DataFrame, quotas: dict[str,int], seed: int) -> pd.DataF
     return pd.concat(parts)
 
 def main():
-    out = OUT_DIR / "all_units.parquet"
     df: pd.DataFrame
 
-    if not out.exists():
-        out.parent.mkdir(exist_ok=True)
+    if not ALL_UNITS_PATH.exists():
+        ALL_UNITS_PATH.parent.mkdir(exist_ok=True)
         df = build_corpus(unit_splitter)
-        df.to_parquet(out, index=False)
+        df.to_parquet(ALL_UNITS_PATH, index=False)
     else:
-        df = pd.read_parquet(out)
+        df = pd.read_parquet(ALL_UNITS_PATH)
 
     filtered = filter_units(df)
     sample = sample_units(filtered, QUOTAS, SEED).reset_index(drop=True)
-    sample.to_parquet(SAMPLE_PATH)
+    sample.to_parquet(SAMPLE_UNITS_PATH)
 
 if __name__ == "__main__":
     main()

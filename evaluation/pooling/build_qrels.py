@@ -1,16 +1,13 @@
 import pandas as pd
 
-from evaluation import DATASET_DIR
-from evaluation.pooling.build_pool import POOL_PATH
 from evaluation.pooling.judge_pool import (
-    SCORES_PATH,
     expand_windows,
     load_pairs,
     load_scores,
     pending_windows,
 )
+from paths import POOL_PATH, POOL_SCORES_PATH, QRELS_PATH, QUERIES_PATH
 
-QRELS_PATH = DATASET_DIR / "qrels.parquet"
 MIN_SCORE = 1
 PAIR = ["query-id", "corpus-id"]
 
@@ -53,7 +50,7 @@ def report_sources(
 
 def main() -> None:
     windows = expand_windows(load_pairs(pd.read_parquet(POOL_PATH)))
-    window_scores = load_scores(SCORES_PATH)
+    window_scores = load_scores(POOL_SCORES_PATH)
     missing = len(pending_windows(windows, window_scores))
     if missing:
         raise RuntimeError(f"{missing} windows not judged yet: run judge_pool first")
@@ -63,7 +60,7 @@ def main() -> None:
     qrels.to_parquet(QRELS_PATH, index=False)
 
     print(qrels.groupby(["origin", "score"]).size().to_string())
-    report_sources(qrels, scores, pd.read_parquet(DATASET_DIR / "queries.parquet"))
+    report_sources(qrels, scores, pd.read_parquet(QUERIES_PATH))
 
 
 if __name__ == "__main__":

@@ -4,26 +4,23 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
 from evaluation.judge.judge import Judgment, build_judge_chain, score_pairs
-from evaluation.pooling.build_pool import POOL_PATH
-from ingestion.build_corpus import OUT_DIR
+from paths import ALL_UNITS_PATH, POOL_PATH, POOL_SCORES_PATH, QUERIES_PATH
 
-SCORES_PATH = DATASET_DIR / "pool_scores.parquet"
 MAX_WINDOW_CHARS = 20_000
 BATCH_SIZE = 50
 KEYS = ["query-id", "corpus-id", "window"]
 
 
 def load_questions() -> pd.DataFrame:
-    queries = pd.read_parquet(DATASET_DIR / "queries.parquet")
+    queries = pd.read_parquet(QUERIES_PATH)
     return queries[["_id", "text"]].rename(
         columns={"_id": "query-id", "text": "question"}
     )
 
 
 def load_documents() -> pd.DataFrame:
-    units = pd.read_parquet(OUT_DIR / "all_units.parquet")
+    units = pd.read_parquet(ALL_UNITS_PATH)
     units["corpus-id"] = units["_id"].str.rsplit("::", n=1).str[0]
     return (
         units.groupby("corpus-id", as_index=False)["text"]
@@ -99,5 +96,5 @@ def judge_windows(
 if __name__ == "__main__":
     pairs = load_pairs(pd.read_parquet(POOL_PATH))
     windows = expand_windows(pairs)
-    scores = judge_windows(windows, build_judge_chain(), SCORES_PATH)
-    print(f"{len(scores)}/{len(windows)} windows judged, saved to {SCORES_PATH}")
+    scores = judge_windows(windows, build_judge_chain(), POOL_SCORES_PATH)
+    print(f"{len(scores)}/{len(windows)} windows judged, saved to {POOL_SCORES_PATH}")

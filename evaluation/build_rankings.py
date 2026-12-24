@@ -3,8 +3,8 @@ from typing import Any
 import pandas as pd
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR, RANKINGS_PATH, SUBQUERIES_PATH
 from evaluation.eval_model import EvalConfig
+from paths import QUERIES_PATH, RANKINGS_PATH, SUBQUERIES_PATH
 from retrieval.fusion import hybrid_candidates, interleave_by_section
 from retrieval.reranker import rerank
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
@@ -97,7 +97,7 @@ def build_rankings(queries: pd.DataFrame, config: EvalConfig) -> pd.DataFrame:
 
 
 def main() -> None:
-    queries = pd.read_parquet(DATASET_DIR / "queries.parquet")
+    queries = pd.read_parquet(QUERIES_PATH)
     rankings = build_rankings(queries, EvalConfig())
     rankings.to_parquet(RANKINGS_PATH, index=False)
     print(f"{len(rankings)} rows saved to {RANKINGS_PATH}")

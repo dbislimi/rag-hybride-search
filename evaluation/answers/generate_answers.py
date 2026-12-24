@@ -8,13 +8,12 @@ from langchain_core.runnables import Runnable
 from pydantic import ValidationError
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
 from evaluation.answers.build_passages import load_sample
 from generation.chain import build_generation_chain
 from generation.models import Answer
+from paths import ANSWERS_PATH, PASSAGES_PATH
 from retrieval.retrievers import load_corpus
 
-ANSWERS_PATH = DATASET_DIR / "answers.parquet"
 
 def generate(
     query_id: str,
@@ -49,7 +48,7 @@ def save_answers(answers: list[dict]) -> None:
 
 if __name__ == "__main__":
     corpus_by_id = load_corpus().set_index("_id")
-    passages = pd.read_parquet(DATASET_DIR / "passages.parquet")
+    passages = pd.read_parquet(PASSAGES_PATH)
     sample = load_sample()
     chain = build_generation_chain()
 

@@ -3,17 +3,15 @@ import time
 import pandas as pd
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
+from paths import PASSAGES_PATH, QUERIES_PATH, UNANSWERABLE_PATH
 from retrieval.fusion import hybrid_candidates
 from retrieval.reranker import rerank
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
 
 
 def load_sample(per_type: int = 50, seed: int = 42) -> pd.DataFrame:
-    queries = pd.read_parquet(DATASET_DIR / "queries.parquet")
-    unanswerable = pd.read_csv(DATASET_DIR / "unanswerable.csv").assign(
-        type="unanswerable"
-    )
+    queries = pd.read_parquet(QUERIES_PATH)
+    unanswerable = pd.read_csv(UNANSWERABLE_PATH).assign(type="unanswerable")
 
     sample = queries.groupby("type").sample(n=per_type, random_state=seed)
     sample = pd.concat([sample, unanswerable])
@@ -65,4 +63,4 @@ if __name__ == "__main__":
         rows.extend(retrieve(query_id, text, bm25, dense, corpus_by_id))
     passages = pd.DataFrame(rows)
     print(passages.drop_duplicates("query-id")[["search_s", "rerank_s"]].median())
-    passages.to_parquet(DATASET_DIR / "passages.parquet")
+    passages.to_parquet(PASSAGES_PATH)

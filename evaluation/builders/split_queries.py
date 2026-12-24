@@ -4,9 +4,9 @@ from langchain_core.runnables import Runnable
 from pydantic import ValidationError
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR, SUBQUERIES_PATH
 from generation.chain import build_split_chain, to_subqueries
 from generation.models import SubQueries
+from paths import QUERIES_PATH, SUBQUERIES_PATH
 
 SAVE_EVERY = 20
 
@@ -38,7 +38,7 @@ def count_splits(queries: pd.DataFrame, rows: list[dict]) -> pd.DataFrame:
 
 
 def main() -> None:
-    queries = pd.read_parquet(DATASET_DIR / "queries.parquet")
+    queries = pd.read_parquet(QUERIES_PATH)
     rows = load_rows()
     done = {row["query-id"] for row in rows}
     todo = queries[~queries["_id"].isin(done)]

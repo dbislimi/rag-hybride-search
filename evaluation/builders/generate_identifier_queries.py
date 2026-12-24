@@ -2,17 +2,14 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
-from evaluation.builders.build_queries_sample import SAMPLE_PATH
 from evaluation.builders.common import (
     QueryOutput,
     Stripped,
     build_query_chain,
     get_completion,
 )
-from ingestion.build_corpus import OUT_DIR
+from paths import ALL_UNITS_PATH, IDENTIFIER_CANDIDATES_PATH, SAMPLE_UNITS_PATH
 
-CANDIDATES_PATH = DATASET_DIR / "identifier_candidates.parquet"
 SAVE_EVERY = 10
 MAX_UNITS_WITH_IDENTIFIER = 30
 MAX_QUESTION_WORDS = 25
@@ -108,18 +105,18 @@ def build_row(
 
 
 def load_rows() -> list[dict[str, str]]:
-    if not CANDIDATES_PATH.exists():
+    if not IDENTIFIER_CANDIDATES_PATH.exists():
         return []
-    return pd.read_parquet(CANDIDATES_PATH).to_dict("records")
+    return pd.read_parquet(IDENTIFIER_CANDIDATES_PATH).to_dict("records")
 
 
 def save_rows(rows: list[dict[str, str]]) -> None:
-    pd.DataFrame(rows).to_parquet(CANDIDATES_PATH, index=False)
+    pd.DataFrame(rows).to_parquet(IDENTIFIER_CANDIDATES_PATH, index=False)
 
 
 def main() -> None:
-    sample = pd.read_parquet(SAMPLE_PATH)
-    corpus = pd.read_parquet(OUT_DIR / "all_units.parquet")["text"]
+    sample = pd.read_parquet(SAMPLE_UNITS_PATH)
+    corpus = pd.read_parquet(ALL_UNITS_PATH)["text"]
     rows = load_rows()
     done = {row["unit_id"] for row in rows}
     seen = {row["identifier"] for row in rows if row["status"] == "ok"}

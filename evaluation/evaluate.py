@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 from pydantic import TypeAdapter
 
-from evaluation import DATASET_DIR, RANKINGS_PATH
 from evaluation.build_rankings import HYBRID_VARIANTS
 from evaluation.eval_model import (
     ConfigEvals,
@@ -20,18 +19,18 @@ from evaluation.eval_model import (
     MethodEvals,
 )
 from ingestion.parse_html import CHUNK_OVERLAP, MAX_CHUNK_SIZE
+from paths import HISTORY_PATH, QRELS_PATH, QUERIES_PATH, RANKINGS_PATH
 from retrieval.reranker import RERANKER_MODEL
 from retrieval.retrievers import EMBEDDING_MODEL
 
-HISTORY_PATH = Path(__file__).resolve().parent / "results" / "evaluation_history.json"
 HISTORY_ADAPTER = TypeAdapter(EvalHistory)
 
 Qrels = dict[str, dict[str, int]]
 
 
-def load_sample(data_dir: Path, size: int, seed: int) -> tuple[pd.DataFrame, Qrels]:
-    queries = pd.read_parquet(data_dir / "queries.parquet")
-    qrels_df = pd.read_parquet(data_dir / "qrels.parquet")
+def load_sample(size: int, seed: int) -> tuple[pd.DataFrame, Qrels]:
+    queries = pd.read_parquet(QUERIES_PATH)
+    qrels_df = pd.read_parquet(QRELS_PATH)
     qrels: Qrels = defaultdict(dict)
 
     for qid, cid, score in zip(
@@ -191,7 +190,7 @@ def print_report(
 
 def main() -> None:
     config = EvalConfig()
-    sample, qrels = load_sample(DATASET_DIR, config.sample_size, config.seed)
+    sample, qrels = load_sample(config.sample_size, config.seed)
     ranked = load_ranked(RANKINGS_PATH, config.k)
     results = evaluate(sample, qrels, ranked, config)
 

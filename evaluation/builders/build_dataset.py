@@ -1,6 +1,13 @@
 import pandas as pd
 
-from evaluation import DATASET_DIR
+from paths import (
+    IDENTIFIER_CANDIDATES_PATH,
+    MULTI_CANDIDATES_PATH,
+    MULTI_REVIEW_PATH,
+    PARAPHRASE_CANDIDATES_PATH,
+    QRELS_PATH,
+    QUERIES_PATH,
+)
 
 
 def build_queries(df: pd.DataFrame, query_type: str, prefix: str) -> pd.DataFrame:
@@ -28,10 +35,10 @@ def build_multi_queries(candidates: pd.DataFrame, review: pd.DataFrame) -> pd.Da
 
 
 if __name__ == "__main__":
-    identifier = pd.read_parquet(DATASET_DIR / "identifier_candidates.parquet")
-    paraphrase = pd.read_parquet(DATASET_DIR / "paraphrase_candidates.parquet")
-    multi = pd.read_parquet(DATASET_DIR / "multi_candidates.parquet")
-    review = pd.read_csv(DATASET_DIR / "multi_review.csv")
+    identifier = pd.read_parquet(IDENTIFIER_CANDIDATES_PATH)
+    paraphrase = pd.read_parquet(PARAPHRASE_CANDIDATES_PATH)
+    multi = pd.read_parquet(MULTI_CANDIDATES_PATH)
+    review = pd.read_csv(MULTI_REVIEW_PATH)
     queries = pd.concat(
         [
             build_queries(identifier, "identifier", "id"),
@@ -48,5 +55,5 @@ if __name__ == "__main__":
         .assign(score=2, origin="source")
     )
 
-    queries.to_parquet(DATASET_DIR / "queries.parquet")
-    qrels.to_parquet(DATASET_DIR / "qrels.parquet")
+    queries.to_parquet(QUERIES_PATH)
+    qrels.to_parquet(QRELS_PATH)

@@ -4,16 +4,13 @@ import pandas as pd
 import torch
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
 from evaluation.build_rankings import get_predictions, to_sections
 from evaluation.eval_model import EvalConfig
 from evaluation.judge.judge import build_judge_chain
 from evaluation.pooling.judge_pool import expand_windows, judge_windows, load_documents
+from paths import UNANSWERABLE_PATH, UNANSWERABLE_SCORES_PATH
 from retrieval.reranker import get_reranker
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
-
-QUESTIONS_PATH = DATASET_DIR / "unanswerable.csv"
-SCORES_PATH = DATASET_DIR / "unanswerable_scores.parquet"
 
 
 def build_pool(questions: pd.DataFrame, config: EvalConfig) -> pd.DataFrame:
@@ -42,7 +39,7 @@ def free_reranker() -> None:
 
 
 def main() -> None:
-    questions = pd.read_csv(QUESTIONS_PATH)
+    questions = pd.read_csv(UNANSWERABLE_PATH)
     pool = build_pool(questions, EvalConfig())
     free_reranker()
 
@@ -52,7 +49,7 @@ def main() -> None:
         ),
         on="query-id",
     ).merge(load_documents(), on="corpus-id", validate="many_to_one")
-    scores = judge_windows(expand_windows(pairs), build_judge_chain(), SCORES_PATH)
+    scores = judge_windows(expand_windows(pairs), build_judge_chain(), UNANSWERABLE_SCORES_PATH)
 
     best = scores.groupby("query-id")["judge_score"].max()
     questions["best_score"] = questions["_id"].map(best)

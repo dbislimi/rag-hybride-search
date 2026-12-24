@@ -2,8 +2,6 @@ import pandas as pd
 from langchain_core.runnables import Runnable
 from tqdm import tqdm
 
-from evaluation import DATASET_DIR
-from evaluation.builders.build_neighbor_pairs import PAIRS_PATH
 from evaluation.builders.build_queries_sample import filter_units
 from evaluation.builders.common import (
     QueryOutput,
@@ -12,10 +10,8 @@ from evaluation.builders.common import (
     get_completion,
 )
 from evaluation.builders.generate_paraphrase_queries import reuses_identifier
-from ingestion.build_corpus import OUT_DIR
+from paths import ALL_UNITS_PATH, MULTI_CANDIDATES_PATH, NEIGHBOR_PAIRS_PATH
 
-CANDIDATES_PATH = DATASET_DIR / "multi_candidates.parquet"
-UNITS_PATH = OUT_DIR / "all_units.parquet"
 SAVE_EVERY = 5
 MAX_QUESTION_WORDS = 30
 
@@ -106,20 +102,20 @@ def build_row(
 
 
 def load_rows() -> list[dict[str, str]]:
-    if not CANDIDATES_PATH.exists():
+    if not MULTI_CANDIDATES_PATH.exists():
         return []
-    return pd.read_parquet(CANDIDATES_PATH).to_dict("records")
+    return pd.read_parquet(MULTI_CANDIDATES_PATH).to_dict("records")
 
 
 def save_rows(rows: list[dict[str, str]]) -> None:
-    pd.DataFrame(rows).to_parquet(CANDIDATES_PATH, index=False)
+    pd.DataFrame(rows).to_parquet(MULTI_CANDIDATES_PATH, index=False)
 
 
 def main() -> None:
-    units = filter_units(pd.read_parquet(UNITS_PATH)).set_index("parent_id")["text"]
+    units = filter_units(pd.read_parquet(ALL_UNITS_PATH)).set_index("parent_id")["text"]
     rows = load_rows()
     done = {(r["unit_a"], r["unit_b"]) for r in rows}
-    pairs = pd.read_parquet(PAIRS_PATH)
+    pairs = pd.read_parquet(NEIGHBOR_PAIRS_PATH)
     todo = [
         (a, b, question_type)
         for a, b, question_type in zip(

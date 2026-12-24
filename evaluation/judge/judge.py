@@ -6,9 +6,7 @@ from langchain_core.runnables import Runnable
 from pydantic import BaseModel
 
 from generation.chain import BASE_URL, MODEL, build_llm
-from evaluation import DATASET_DIR
-
-OUTPUT_DIR = DATASET_DIR / "judge_annotation"
+from paths import JUDGE_ANNOTATION_DIR
 
 
 class Judgment(BaseModel):
@@ -90,8 +88,8 @@ def score_pairs(pairs: pd.DataFrame, judge: Runnable[dict[str,str], Judgment]) -
 
 if __name__ == "__main__":
     judge = build_judge_chain()
-    pairs = pd.read_parquet(OUTPUT_DIR / "pairs.parquet")
+    pairs = pd.read_parquet(JUDGE_ANNOTATION_DIR / "pairs.parquet")
     scores = score_pairs(pairs, judge)
-    scores.to_csv(OUTPUT_DIR / "judge_scores.csv", index=False, encoding="utf-8")
+    scores.to_csv(JUDGE_ANNOTATION_DIR / "judge_scores.csv", index=False, encoding="utf-8")
 
 
