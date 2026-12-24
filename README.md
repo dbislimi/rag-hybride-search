@@ -103,7 +103,7 @@ The tests cover quote verification, answer formatting and the API, including its
 | `paraphrase` | 359 | The question describes a need without using API names |
 | `multi` | 98 | Two sections are needed to answer |
 
-Scores × 100. Recall@5 is the share of the expected sections found in the top 5, which is what the LLM receives.
+Scores × 100. Recall@5 is the share of the expected sections found in the top 5 sections. The LLM receives the top 5 chunks, which can cover fewer than 5 sections (see [Generation results](#generation-results)).
 
 | Method | NDCG@10 | Recall@5 |
 | --- | ---: | ---: |
@@ -179,11 +179,71 @@ uv run python -m evaluation.pooling.build_qrels             # updates qrels.parq
 
 On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of the grades, depending on the run. In a separate review of 20 non-source sections it graded 2, Claude agreed on 11 and would have graded 8 as partial and 1 as irrelevant. This measures agreement between two LLMs on small samples, not accuracy against a human.
 
+## Generation results
+
+One run of the local LLM on 188 questions: 50 of each type, drawn with a fixed seed, plus 38 questions the documentation cannot answer (third-party libraries and invented APIs, written and reviewed by Claude). Passages are the 5 chunks that `/ask` would send.
+
+### Retrieval as the LLM sees it
+
+In 104 of the 188 questions the 5 chunks cover fewer than 5 sections. This costs little: on the 150 answerable questions, the share of source sections retrieved is 89.3 in the 5 chunks against 90.0 in the top 5 sections.
+
+### Answers and refusals
+
+| Situation | Answers | Refuses |
+| --- | ---: | ---: |
+| All source sections in the passages | 122 | 4 |
+| At least one source section missing | 17 | 7 |
+| The documentation has no answer | 0 | 38 |
+
+All 38 unanswerable questions were refused. With every source in the passages, the model still refused 4 times out of 126. An answer given with a source missing is not necessarily wrong, since another section may be enough; these 17 have not been reviewed.
+
+### Verified claims
+
+427 of 471 claims (90.7%) have their quote in the cited passage.
+
+| | `identifier` | `paraphrase` | `multi` |
+| --- | ---: | ---: | ---: |
+| Verified claims (%) | 93.3 | 88.4 | 90.6 |
+
+Of 139 answers, 111 are fully verified, 25 partly and 3 not at all. Of the 44 unverified claims, 5 quote another passage than the one cited; the other 39 do not appear word for word in any passage.
+
+### Latency
+
+On a 6 GB GPU, each stage measured separately after a warm-up call, so the total is a sum of stages rather than a timed request.
+
+| Seconds per question | Median | 95th percentile |
+| --- | ---: | ---: |
+| Hybrid search | 0.012 | 0.024 |
+| Reranking | 0.96 | 1.04 |
+| Generation | 5.53 | 8.59 |
+| Total | 6.53 | 9.55 |
+
+No model output failed to parse.
+
+### Examples
+
+| Case | Question | What happened |
+| --- | --- | --- |
+| Success | What does the IOBase abstract base class define for streams? | Three claims, all verified |
+| Correct refusal | How do I send a POST request with a JSON body using requests? | Refused: `requests` is not in the documentation |
+| False refusal | How does loop.getaddrinfo mitigate thread pool executor delays? | Refused, although the first passage says how |
+| Wrong passage number | What does `__iadd__()` do when `a_tuple[i] += [item]` raises an exception? | The quote is in passage 2, the model cited passage 3, so the claim is marked unverified |
+
+### Run it
+
+```bash
+uv run python -m evaluation.answers.build_passages     # retrieval, a few minutes
+uv run python -m evaluation.answers.generate_answers   # about 16 minutes, resumes where it stopped
+uv run python -m evaluation.answers.report             # no model
+```
+
+Delete `evaluation/dataset/answers.parquet` after a change to the prompt or the passages, otherwise the old answers are kept.
+
 ## Limitations
 
-- A verified quote proves that the text exists in the passage, not that it supports the claim.
-- The check is strict and the 4B model does not always copy quotes exactly. Some answers come back entirely `[Not verified]`.
-- Generation quality has not been evaluated yet, only retrieval.
+- A verified quote proves that the text exists in the passage, not that it supports the claim. Whether the answers are correct has not been measured.
+- The check is strict and the 4B model does not always copy quotes exactly or cite the right passage.
+- The generation figures come from a single run on a sample of 188 questions.
 - A section never returned by any method is never judged, even after pooling.
 - Model names and the Ollama URL are constants in the code, not configuration.
 - Built for English questions over a single corpus.
@@ -194,7 +254,6 @@ On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of
 - Find another way to rank the second section higher on `multi` questions.
 - Send unverified claims back to the model for a second attempt.
 - Check that each quote actually supports its claim.
-- Evaluate generated answers, including questions the documentation cannot answer.
 
 ## Project structure
 
@@ -203,7 +262,7 @@ On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of
 ├── retrieval/      # BM25, dense retrieval, RRF and reranking
 ├── generation/     # Prompt, LCEL chain, quote verification and CLI
 ├── api/            # FastAPI service
-├── evaluation/     # Retrieval benchmark: builders/, judge/, pooling/, dataset/ and results/
+├── evaluation/     # Benchmarks: builders/, judge/, pooling/, answers/, dataset/ and results/
 ├── tests/
 ├── data/           # Documentation and corpus (not versioned)
 └── indexes/        # BM25 and dense indexes (not versioned)
