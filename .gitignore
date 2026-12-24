@@ -12,8 +12,7 @@ wheels/
 tmp/
 guide/
 indexes/
-fiqa/
-# Données et corpus reconstructibles
+# Corpus, can be rebuilt
 data/
 
 docs/

@@ -91,7 +91,7 @@ The first run downloads the reranker from Hugging Face and builds the indexes, w
 uv run pytest
 ```
 
-The tests cover quote verification, answer formatting and the API, including its error codes. They replace the models with fakes, so they need neither Ollama nor the corpus.
+The tests cover quote verification, answer formatting, query splitting, the LangGraph workflow and the API, including its error codes. They replace the models with fakes, so they need neither Ollama nor the corpus.
 
 ## Retrieval results
 
@@ -166,22 +166,24 @@ Run `build_rankings` again after any change to retrieval, chunking or the querie
 
 The queries and relevance judgments are versioned in `evaluation/dataset/`. To rebuild them, run these modules of `evaluation.queries` in order: `build_queries_sample`, `generate_identifier_queries`, `generate_paraphrase_queries`, `build_neighbor_pairs`, `generate_multi_queries`, `build_dataset`. The generated questions, before filtering, are in `evaluation/dataset/candidates/`, and the `multi` queries kept after review are listed in `evaluation/dataset/multi_review.csv`. Script outputs such as rankings and answers go to `evaluation/cache/`.
 
-### Pooled judgments (in progress)
+### Possible improvement: pooled judgments
 
-To stop penalising sections that are relevant but are not the source, the top 10 of every method is pooled and graded 0, 1 or 2 by the local LLM. Sections graded 1 or 2 are then added to the relevance judgments. **The results above do not include this step yet.**
+Only the source sections count as relevant today, so a method is penalised when it returns another section that also answers the question. Pooling would fix this: take the top 10 of every method, have the local LLM grade each section 0, 1 or 2, then add those graded 1 or 2 to the relevance judgments.
+
+**The code is written, but the grading was not run to the end because of the compute time.** The 13,926 question-section pairs make 14,905 LLM calls, about 8 hours on the 6 GB GPU used here. No result in this README uses pooled judgments.
 
 ```bash
 uv run python -m evaluation.queries.build_queries_sample   # writes the section texts
 uv run python -m evaluation.judgments.build_pool
-uv run python -m evaluation.judgments.judge_pool           # several hours, resumes where it stopped
+uv run python -m evaluation.judgments.judge_pool           # about 8 hours, resumes where it stopped
 uv run python -m evaluation.judgments.build_qrels          # updates qrels.parquet
 ```
 
-On 24 annotated pairs, the judge agrees with a Claude reference on 75% to 83% of the grades, depending on the run. In a separate review of 20 non-source sections it graded 2, Claude agreed on 11 and would have graded 8 as partial and 1 as irrelevant. This measures agreement between two LLMs on small samples, not accuracy against a human.
+The judge itself was checked on small samples. On 24 annotated pairs, it agrees with a Claude reference on 75% to 83% of the grades, depending on the run. In a separate review of 20 non-source sections it graded 2, Claude agreed on 11 and would have graded 8 as partial and 1 as irrelevant. This measures agreement between two LLMs, not accuracy against a human.
 
 ## Generation results
 
-One run of the local LLM on 188 questions: 50 of each type, drawn with a fixed seed, plus 38 questions the documentation cannot answer (third-party libraries and invented APIs, written and reviewed by Claude). Passages are the 5 chunks that `/ask` would send.
+One run of the local LLM on 188 questions: 50 of each type, drawn with a fixed seed, plus 38 questions the documentation cannot answer (third-party libraries, newer Python versions and invented APIs, written and reviewed by Claude, then checked against the corpus with `evaluation.judgments.check_unanswerable`). Passages are the 5 chunks that `/ask` would send.
 
 ### Retrieval as the LLM sees it
 
@@ -209,7 +211,7 @@ Of 139 answers, 111 are fully verified, 25 partly and 3 not at all. Of the 44 un
 
 ### Latency
 
-On a 6 GB GPU, each stage measured separately after a warm-up call, so the total is a sum of stages rather than a timed request.
+On a 6 GB GPU, each stage measured separately after a warm-up call, so the total is a sum of stages rather than a timed request. A real request can be slower: the reranker and the LLM share the GPU, and Ollama may then run part of the LLM on the CPU.
 
 | Seconds per question | Median | 95th percentile |
 | --- | ---: | ---: |
@@ -244,15 +246,15 @@ Delete `evaluation/cache/answers.parquet` after a change to the prompt or the pa
 - A verified quote proves that the text exists in the passage, not that it supports the claim. Whether the answers are correct has not been measured.
 - The check is strict and the 4B model does not always copy quotes exactly or cite the right passage.
 - The generation figures come from a single run on a sample of 188 questions.
-- A section never returned by any method is never judged, even after pooling.
+- Relevant sections other than the source are counted as misses, because the [pooled judgments](#possible-improvement-pooled-judgments) were not computed.
 - Model names and the Ollama URL are constants in the code, not configuration.
 - Built for English questions over a single corpus.
 
 ## Next steps
 
-- Finish the pooled judgments and measure retrieval again.
+- Run the [pooled judgments](#possible-improvement-pooled-judgments) on a faster GPU and measure retrieval again.
 - Find another way to rank the second section higher on `multi` questions.
-- Send unverified claims back to the model for a second attempt.
+- Measure the LangGraph workflow in `generation/graph.py`, which retries unverified claims and reformulates refused questions. It is written and tested, but not connected to the API.
 - Check that each quote actually supports its claim.
 
 ## Project structure
@@ -262,11 +264,11 @@ Delete `evaluation/cache/answers.parquet` after a change to the prompt or the pa
 ├── paths.py        # Every shared file and folder
 ├── ingestion/      # HTML parsing, chunking and corpus building
 ├── retrieval/      # BM25, dense retrieval, RRF and reranking
-├── generation/     # Prompt, LCEL chain, LangGraph graph and quote verification
+├── generation/     # Prompt, LCEL chain, quote verification and LangGraph workflow (not connected yet)
 ├── api/            # FastAPI service
 ├── evaluation/
 │   ├── queries/    # Generate the benchmark questions
-│   ├── judgments/  # LLM judge, pooling and relevance judgments
+│   ├── judgments/  # LLM judge, its checks and optional pooling
 │   ├── retrieval/  # Rank every query and score the methods
 │   ├── answers/    # Generate and check the answers
 │   ├── dataset/    # Queries, relevance judgments and reviews
