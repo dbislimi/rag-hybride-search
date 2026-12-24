@@ -43,3 +43,14 @@ def search_reranked(
     candidates = hybrid_candidates(query, bm25, dense, candidate_k)
     candidate_ids = [doc_id for doc_id, _ in candidates]
     return rerank(query, candidate_ids, corpus_by_id, k=k)
+
+
+def retrieve_passages(
+    query: str,
+    bm25: BM25Retriever,
+    dense: DenseRetriever,
+    corpus_by_id: pd.DataFrame,
+    k: int = 5,
+) -> pd.DataFrame:
+    results = search_reranked(query, bm25, dense, corpus_by_id, k=k)
+    return corpus_by_id.loc[[doc_id for doc_id, _ in results], ["text", "source"]]

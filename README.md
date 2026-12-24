@@ -80,7 +80,7 @@ uv run python -m ingestion.build_corpus
 
 ```bash
 uv run uvicorn api.main:app           # HTTP API, docs at http://127.0.0.1:8000/docs
-uv run python -m generation.answer    # or ask questions in the terminal
+uv run python -m cli                  # or ask questions in the terminal
 ```
 
 The first run downloads the reranker from Hugging Face and builds the indexes, which takes time and disk space. Indexes are stored in `indexes/` and reused afterwards. If the corpus, the chunking or the embedding model changes, delete `indexes/python-3.12-docs/`.
@@ -258,9 +258,11 @@ Delete `evaluation/dataset/answers.parquet` after a change to the prompt or the 
 ## Project structure
 
 ```text
+├── cli.py          # Ask questions in the terminal
+├── paths.py        # Every shared file and folder
 ├── ingestion/      # HTML parsing, chunking and corpus building
 ├── retrieval/      # BM25, dense retrieval, RRF and reranking
-├── generation/     # Prompt, LCEL chain, quote verification and CLI
+├── generation/     # Prompt, LCEL chain, LangGraph graph and quote verification
 ├── api/            # FastAPI service
 ├── evaluation/     # Benchmarks: builders/, judge/, pooling/, answers/, dataset/ and results/
 ├── tests/
