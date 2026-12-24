@@ -1,21 +1,13 @@
-import pandas as pd
 from langchain_core.exceptions import OutputParserException
 from pydantic import ValidationError
 
 from generation.chain import build_generation_chain
 from generation.formatting import format_answer
 from generation.models import Claim
-from retrieval.reranker import get_reranker, search_reranked
+from retrieval.reranker import get_reranker, retrieve_passages
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
 
 MAX_QUERY_CHARS = 500
-
-
-def retrieve_passages(
-    query: str, bm25, dense, corpus_by_id, k: int = 5
-) -> pd.DataFrame:
-    results = search_reranked(query, bm25, dense, corpus_by_id, k=k)
-    return corpus_by_id.loc[[doc_id for doc_id, _ in results], ["text", "source"]]
 
 
 def print_answer(claims: list[Claim], texts: list[str], urls: list[str]):

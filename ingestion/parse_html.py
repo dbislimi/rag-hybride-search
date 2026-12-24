@@ -5,8 +5,7 @@ from bs4 import BeautifulSoup, element
 from langchain_core.documents import Document
 from langchain_text_splitters import HTMLSemanticPreservingSplitter
 
-DATA_DIR = Path(__file__).parent.parent / "data"
-DOC_DIR = DATA_DIR / "python-3.12-docs-html"
+from paths import DOC_DIR
 
 MAX_CHUNK_SIZE = 1500
 CHUNK_OVERLAP = 150

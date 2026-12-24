@@ -1,0 +1,39 @@
+_id,category,text
+u001,third_party,How do I send a POST request with a JSON body using requests?
+u002,third_party,How do I multiply two matrices with NumPy?
+u003,third_party,How do I read a large CSV file in chunks with pandas.read_csv?
+u004,third_party,How do I define a one-to-many relationship between two Django models?
+u005,third_party,How do I register a route that accepts a URL parameter in Flask?
+u006,third_party,How do I configure a relationship with lazy loading in SQLAlchemy?
+u007,third_party,How do I share a fixture between several test files with pytest?
+u008,third_party,How do I declare a dependency that opens a database session in FastAPI?
+u009,third_party,How do I extract all the links from a web page with BeautifulSoup?
+u010,third_party,How do I write a custom field validator with Pydantic?
+u011,third_party,How do I add an option with a default value to a command with click?
+u012,third_party,How do I resize an image while keeping its aspect ratio with Pillow?
+u013,third_party,How do I move a tensor to the GPU in PyTorch?
+u014,third_party,How do I add a secondary y-axis to a plot with Matplotlib?
+u015,newer_version,How do I mark a function as deprecated with warnings.deprecated?
+u016,newer_version,How do I create a modified copy of an object with copy.replace?
+u017,newer_version,How do I encode bytes in Z85 with base64.z85encode?
+u018,newer_version,How do I signal consumers to stop with queue.Queue.shutdown?
+u019,newer_version,How do I match a whole path against a recursive pattern with PurePath.full_match?
+u020,newer_version,How do I make itertools.batched raise an error on an incomplete last batch?
+u021,newer_version,How do I get the number of CPUs usable by my process with os.process_cpu_count?
+u022,newer_version,How do I mark a TypedDict item as read-only with typing.ReadOnly?
+u023,newer_version,How do I compress data with the compression.zstd module?
+u024,newer_version,How do I write a template string with the t prefix?
+u025,newer_version,How do I run tasks in parallel with InterpreterPoolExecutor?
+u026,newer_version,How do I copy a directory tree with the Path.copy method?
+u027,newer_version,How do I inspect deferred annotations with the annotationlib module?
+u028,nonexistent,How do I deep merge two JSON documents with json.merge?
+u029,nonexistent,How do I get the first element matching a condition with list.find?
+u030,nonexistent,How do I sort a dictionary in place with dict.sort?
+u031,nonexistent,How do I limit a number to a range with math.clamp?
+u032,nonexistent,How do I check whether a file is hidden with os.path.is_hidden?
+u034,nonexistent,How do I find duplicate files with shutil.find_duplicates?
+u035,nonexistent,How do I check whether a date falls on a weekend with date.is_weekend?
+u036,nonexistent,How do I log a success message with logging.success?
+u038,nonexistent,How do I cache the result of a coroutine with functools.async_cache?
+u039,nonexistent,How do I get every match as a list of match objects with re.match_all?
+u040,nonexistent,How do I read the memory used by my process with sys.get_memory_usage?

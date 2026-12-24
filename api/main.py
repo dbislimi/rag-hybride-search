@@ -11,11 +11,10 @@ from pandas import DataFrame
 from pydantic import ValidationError
 
 from api.schemas import AskRequest, AskResponse
-from generation.answer import retrieve_passages
 from generation.chain import build_generation_chain
 from generation.formatting import format_answer
 from generation.models import Answer
-from retrieval.reranker import get_reranker
+from retrieval.reranker import get_reranker, retrieve_passages
 from retrieval.retrievers import BM25Retriever, DenseRetriever, load_corpus
 
 

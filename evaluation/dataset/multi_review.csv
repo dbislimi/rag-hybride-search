@@ -1,0 +1,99 @@
+unit_a,unit_b
+howto/argparse.html#Argparse Tutorial#Getting a little more advanced#Conflicting options,"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The parse_args() method#Invalid arguments"
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The add_argument() method#required",library/optparse.html#optparse — Parser for command line options#Tutorial#Parsing arguments
+library/unittest.mock-examples.html#unittest.mock — getting started#Tracking all Calls,library/unittest.mock.html#unittest.mock — mock object library#Quick Guide
+library/stdtypes.html#Built-in Types#Context Manager Types,reference/datamodel.html#3. Data model#3.3. Special method names#3.4.4. Asynchronous Context Managers
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The add_argument() method#default",library/optparse.html#optparse — Parser for command line options#Background#Terminology
+reference/compound_stmts.html#8. Compound statements#8.10. Type parameter lists,reference/simple_stmts.html#7. Simple statements#7.14. The type statement
+library/unittest.mock-examples.html#unittest.mock — getting started#Further Examples#Coping with mutable arguments,library/unittest.mock.html#unittest.mock — mock object library#The patchers#ANY
+faq/programming.html#Programming FAQ#Why are default values shared between objects?,library/dataclasses.html#dataclasses — Data Classes#Mutable default values
+library/unittest.mock-examples.html#unittest.mock — getting started#Further Examples#Tracking order of calls and less verbose call assertions,library/unittest.mock.html#unittest.mock — mock object library#The Mock Class#Calling
+howto/argparse.html#Argparse Tutorial#Introducing Optional arguments#Short options,"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#ArgumentParser objects#epilog"
+howto/curses.html#Curses Programming with Python#Windows and Pads,library/curses.html#curses.textpad — Text input widget for curses programs#Textbox objects
+howto/unicode.html#Unicode HOWTO#Python’s Unicode Support#The String Type,tutorial/interpreter.html#2. Using the Python Interpreter#2.1. Invoking the Interpreter#2.2.1. Source Code Encoding
+"library/stdtypes.html#Built-in Types#Sequence Types — list, tuple, range#Lists",tutorial/datastructures.html#5. Data Structures#5.8. Comparing Sequences and Other Types
+library/asyncio-api-index.html#High-level API Index#Tasks,library/asyncio-dev.html#Developing with asyncio#Concurrency and Multithreading
+faq/windows.html#Python on Windows FAQ#How do I run a Python program under Windows?,tutorial/interpreter.html#2. Using the Python Interpreter#2.1. Invoking the Interpreter
+installing/index.html#Installing Python Modules#Basic usage,tutorial/venv.html#12. Virtual Environments and Packages#12.3. Managing Packages with pip
+howto/argparse.html#Argparse Tutorial#Getting a little more advanced#Specifying ambiguous arguments,"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The parse_args() method#Partial parsing"
+howto/regex.html#Regular Expression HOWTO#More Pattern Power#Grouping,library/re.html#re — Regular expression operations#Module Contents#Flags
+howto/logging-cookbook.html#Logging Cookbook#Logging to syslog with RFC5424 support,library/logging.handlers.html#logging.handlers — Logging handlers#SysLogHandler
+library/hashlib.html#hashlib — Secure hashes and message digests#Hash Objects,library/hmac.html#hmac — Keyed-Hashing for Message Authentication
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#ArgumentParser objects#add_help",library/optparse.html#optparse — Parser for command line options
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The add_argument() method#Action classes",library/optparse.html#optparse — Parser for command line options#Tutorial
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The parse_args() method#The Namespace object",library/optparse.html#optparse — Parser for command line options#Tutorial#Defining options
+faq/library.html#Library and Extension FAQ#How do I test a Python program or component?,library/unittest.html#unittest — Unit testing framework#Command-Line Interface
+library/persistence.html#Data Persistence,library/shelve.html#shelve — Python object persistence
+library/site.html#site — Site-specific configuration hook#sitecustomize,tutorial/appendix.html#16. Appendix#16.1.4. The Customization Modules
+library/asyncio-protocol.html#Transports and Protocols#Protocols#TCP Echo Client,library/asyncio-stream.html#Streams
+library/asyncio-eventloop.html#Event Loop#Examples#Set signal handlers for SIGINT and SIGTERM,library/signal.html#signal — Set handlers for asynchronous events#General rules#Execution of Python signal handlers
+extending/newtypes_tutorial.html#2. Defining Extension Types: Tutorial#2.5. Subclassing other types,howto/isolating-extensions.html#Isolating Extension Modules#Heap Types
+library/unittest.mock-examples.html#unittest.mock — getting started#Mocking Classes,library/unittest.mock.html#unittest.mock — mock object library#The patchers#Nesting Patch Decorators
+library/pickle.html#pickle — Python object serialization#Data stream format,tutorial/inputoutput.html#7. Input and Output#7.2. Reading and Writing Files#7.2.2. Saving structured data with json
+library/xml.dom.html#xml.dom — The Document Object Model API#Objects in the DOM,library/xml.dom.minidom.html#xml.dom.minidom — Minimal DOM implementation#DOM Objects
+library/importlib.html#importlib — The implementation of import#Introduction,"library/importlib.resources.html#importlib.resources – Package resource reading, opening and access"
+library/unittest.mock-examples.html#unittest.mock — getting started#Creating a Mock from an Existing Object,library/unittest.mock.html#unittest.mock — mock object library
+howto/logging.html#Logging HOWTO#Basic Logging Tutorial#Logging to a file,library/logging.html#logging — Logging facility for Python#LogRecord attributes
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands",library/optparse.html#optparse — Parser for command line options#Tutorial#Creating the parser
+library/decimal.html#decimal — Decimal fixed-point and floating-point arithmetic,tutorial/floatingpoint.html#15. Floating-Point Arithmetic:  Issues and Limitations#15.1. Representation Error
+library/xmlrpc.client.html#xmlrpc.client — XML-RPC client access#Example of Client Usage,library/xmlrpc.server.html#xmlrpc.server — Basic XML-RPC servers#CGIXMLRPCRequestHandler
+library/email.encoders.html#email.encoders: Encoders,library/quopri.html#quopri — Encode and decode MIME quoted-printable data
+library/xmlrpc.client.html#xmlrpc.client — XML-RPC client access#Convenience Functions,library/xmlrpc.server.html#xmlrpc.server — Basic XML-RPC servers#SimpleXMLRPCServer Objects#SimpleXMLRPCServer Example
+library/datetime.html#datetime — Basic date and time types#Aware and Naive Objects,library/time.html#time — Time access and conversions#Timezone Constants
+howto/logging-cookbook.html#Logging Cookbook#Multiple handlers and formatters,howto/logging.html#Logging HOWTO#Useful Handlers
+library/asyncio-eventloop.html#Event Loop#Event Loop Methods#Unix signals,library/signal.html#signal — Set handlers for asynchronous events#Note on Signal Handlers and Exceptions
+howto/logging-cookbook.html#Logging Cookbook#Dealing with handlers that block,howto/logging.html#Logging HOWTO#Optimization
+tutorial/appendix.html#16. Appendix#16.1.2. Executable Python Scripts,using/windows.html#4. Using Python on Windows#4.8. Python Launcher for Windows#4.8.2. Shebang Lines
+library/debug.html#Debugging and Profiling,library/profile.html#The Python Profilers#What Is Deterministic Profiling?
+library/marshal.html#marshal — Internal Python object serialization,library/pickle.html#pickle — Python object serialization#Examples
+howto/urllib2.html#HOWTO Fetch Internet Resources Using The urllib Package#Handling Exceptions#HTTPError,library/urllib.error.html#urllib.error — Exception classes raised by urllib.request
+library/stdtypes.html#Built-in Types#Text Sequence Type — str#printf-style String Formatting,tutorial/inputoutput.html#7. Input and Output#7.1. Fancier Output Formatting#7.1.1. Formatted String Literals
+faq/library.html#Library and Extension FAQ#How do I parcel out work among a bunch of worker threads?,library/asyncio-queue.html#Queues#Examples
+library/asyncio-protocol.html#Transports and Protocols#Protocols#loop.subprocess_exec() and SubprocessProtocol,library/asyncio-subprocess.html#Subprocesses
+library/cgi.html#cgi — Common Gateway Interface support#Debugging CGI scripts,library/cgitb.html#cgitb — Traceback manager for CGI scripts
+howto/logging-cookbook.html#Logging Cookbook#Adding contextual information to your logging output#Using Filters to impart contextual information,library/logging.html#logging — Logging facility for Python#Filter Objects
+library/types.html#types — Dynamic type creation and names for built-in types#Dynamic Type Creation,library/typing.html#typing — Support for type hints#User-defined generic types
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#ArgumentParser objects#argument_default",library/optparse.html#optparse — Parser for command line options#Tutorial#Other methods
+library/asyncio-protocol.html#Transports and Protocols#Protocols#UDP Echo Server,library/asyncio-stream.html#Streams#StreamWriter#TCP echo server using streams
+library/unittest.mock-examples.html#unittest.mock — getting started#Mock for Method Calls on an Object,library/unittest.mock.html#unittest.mock — mock object library#The patchers#Where to patch
+library/logging.html#logging — Logging facility for Python#Integration with the warnings module,library/warnings.html#warnings — Warning control#Available Functions
+library/sqlite3.html#sqlite3 — DB-API 2.0 interface for SQLite databases#Tutorial#Exceptions,tutorial/errors.html#8. Errors and Exceptions#8.5. Exception Chaining
+howto/regex.html#Regular Expression HOWTO#Using Regular Expressions#Compiling Regular Expressions,library/re.html#re — Regular expression operations#Match Objects#search() vs. match()
+library/email.html#email — An email and MIME handling package,library/email.parser.html#email.parser: Parsing email messages#Additional notes
+library/asyncio-eventloop.html#Event Loop#Examples#Watch a file descriptor for read events,library/asyncio-stream.html#Streams#StreamWriter#Register an open socket to wait for data using streams
+library/shutil.html#shutil — High-level file operations#Archiving operations#Archiving example,library/tarfile.html#tarfile — Read and write tar archive files#Examples
+library/statistics.html#statistics — Mathematical statistics functions,tutorial/stdlib.html#10. Brief Tour of the Standard Library#10.6. Mathematics
+howto/logging-cookbook.html#Logging Cookbook#Formatting times using UTC (GMT) via configuration,howto/logging.html#Logging HOWTO#Basic Logging Tutorial#Displaying the date/time in messages
+library/asyncio-runner.html#Runners#Handling Keyboard Interruption,library/asyncio-task.html#Coroutines and Tasks#Task Cancellation
+library/asyncio-sync.html#Synchronization Primitives#Event,library/threading.html#threading — Thread-based parallelism#Event Objects
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The parse_args() method#Parser defaults",library/optparse.html#optparse — Parser for command line options#Tutorial#Default values
+howto/curses.html#Curses Programming with Python#User Input,library/curses.html#curses.textpad — Text input widget for curses programs
+library/ctypes.html#ctypes — A foreign function library for Python#ctypes tutorial#Structure/union alignment and byte order,library/struct.html#struct — Interpret bytes as packed binary data#Applications#Standard Formats
+library/pickle.html#pickle — Python object serialization#Comparison with marshal,library/pickletools.html#pickletools — Tools for pickle developers#Command line usage
+library/imaplib.html#imaplib — IMAP4 protocol client,library/telnetlib.html#telnetlib — Telnet client
+howto/unicode.html#Unicode HOWTO#Python’s Unicode Support#Comparing Strings,library/unicodedata.html#unicodedata — Unicode Database
+extending/newtypes.html#3. Defining Extension Types: Assorted Topics#3.6. Weak Reference Support,library/weakref.html#weakref — Weak references#Weak Reference Objects
+library/fnmatch.html#fnmatch — Unix filename pattern matching,library/glob.html#glob — Unix style pathname pattern expansion
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The add_argument() method",library/optparse.html#optparse — Parser for command line options#Tutorial#Option attributes
+library/xmlrpc.client.html#xmlrpc.client — XML-RPC client access#MultiCall Objects,library/xmlrpc.server.html#xmlrpc.server — Basic XML-RPC servers#SimpleXMLRPCServer Objects
+library/asyncio-eventloop.html#Event Loop#Server Objects,library/socketserver.html#socketserver — A framework for network servers#Server Objects
+library/tkinter.html#tkinter — Python interface to Tcl/Tk#Tkinter Life Preserver#Important Tk Concepts,library/tkinter.ttk.html#tkinter.ttk — Tk themed widgets#Ttk Widgets
+library/multiprocessing.html#multiprocessing — Process-based parallelism#Programming guidelines#All start methods,library/subprocess.html#subprocess — Subprocess management#Popen Objects
+library/random.html#random — Generate pseudo-random numbers#Real-valued distributions,library/statistics.html#statistics — Mathematical statistics functions#NormalDist objects
+faq/programming.html#Programming FAQ#How do you make an array in Python?,library/ctypes.html#ctypes — A foreign function library for Python#ctypes tutorial#Arrays
+library/string.html#string — Common string operations#Custom String Formatting,tutorial/inputoutput.html#7. Input and Output#7.1. Fancier Output Formatting
+library/asyncio-eventloop.html#Event Loop#Event Loop Methods#Executing code in thread or process pools,library/concurrent.futures.html#concurrent.futures — Launching parallel tasks#Executor Objects
+library/unittest.mock-examples.html#unittest.mock — getting started#Patch Decorators,library/unittest.mock.html#unittest.mock — mock object library#The patchers#patch.dict
+library/grp.html#grp — The group database,library/spwd.html#spwd — The shadow password database
+library/decimal.html#decimal — Decimal fixed-point and floating-point arithmetic#Signals#Special values,library/math.html#math — Mathematical functions#Constants
+library/random.html#random — Generate pseudo-random numbers,library/secrets.html#secrets — Generate secure random numbers for managing secrets#Random numbers
+library/venv.html#venv — Creation of virtual environments#Creating virtual environments,tutorial/venv.html#12. Virtual Environments and Packages#12.2. Creating Virtual Environments
+library/cmath.html#cmath — Mathematical functions for complex numbers,library/math.html#math — Mathematical functions
+"library/argparse.html#argparse — Parser for command-line options, arguments and subcommands#The add_argument() method#type",library/optparse.html#optparse — Parser for command line options#Extending optparse#Adding new types
+reference/expressions.html#6. Expressions#6.2. Atoms#6.2.1. Identifiers (Names),reference/lexical_analysis.html#2. Lexical analysis#2.3. Identifiers and keywords#2.3.3. Reserved classes of identifiers
+library/idle.html#IDLE — Python editor and shell#Startup and Code Execution,tutorial/appendix.html#16. Appendix#16.1.3. The Interactive Startup File
+library/asyncio-protocol.html#Transports and Protocols#Protocols#UDP Echo Client,library/asyncio-stream.html#Streams#StreamWriter#TCP echo client using streams
+library/asyncio-eventloop.html#Event Loop#Event Loop Methods#Running and stopping the loop,library/asyncio-task.html#Coroutines and Tasks#Scheduling From Other Threads
+howto/urllib2.html#HOWTO Fetch Internet Resources Using The urllib Package#Fetching URLs#Headers,library/asyncio-stream.html#Streams#StreamWriter#Get HTTP headers
+library/crypt.html#crypt — Function to check Unix passwords#Module Functions,library/hashlib.html#hashlib — Secure hashes and message digests#Key derivation
+library/getpass.html#getpass — Portable password input,library/pwd.html#pwd — The password database
