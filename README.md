@@ -254,7 +254,7 @@ Delete `evaluation/cache/answers.parquet` after a change to the prompt or the pa
 
 - Run the [pooled judgments](#possible-improvement-pooled-judgments) on a faster GPU and measure retrieval again.
 - Find another way to rank the second section higher on `multi` questions.
-- Measure the LangGraph workflow in `generation/graph.py`, which retries unverified claims and reformulates refused questions. It is written and tested, but not connected to the API.
+
 - Check that each quote actually supports its claim.
 
 ## Project structure
